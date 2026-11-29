@@ -2,6 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import '../interface/json_object.dart';
 import '../utils/json_helper.dart';
+import 'predicted_data.dart';
 
 part 'receipt_item.g.dart';
 
@@ -26,10 +27,15 @@ class ReceiptItem extends JsonObject {
   @JsonKey()
   int? order;
 
-  /// A dict representing the predicted data of the receipt item.
-  /// For example the product name, the price etc.
+  /// The predicted data of the receipt item.
+  ///
+  /// Typically a [Map] containing fields such as 'price', 'product',
+  /// and 'product_name', but kept [dynamic] to defensively handle
+  /// unexpected server response shapes without failing JSON deserialization.
+  ///
+  /// Use [getPredictedData] for safe typed access.
   @JsonKey(name: 'predicted_data')
-  Map<String, dynamic>? predictedData;
+  dynamic predictedData;
 
   /// The current status of the item.
   @JsonKey()
@@ -59,4 +65,9 @@ class ReceiptItem extends JsonObject {
 
   @override
   Map<String, dynamic> toJson() => _$ReceiptItemToJson(this);
+
+  /// Returns a [PredictedData] helper wrapping [predictedData],
+  /// or null if [predictedData] is null.
+  PredictedData? getPredictedData() =>
+      predictedData == null ? null : PredictedData(predictedData);
 }

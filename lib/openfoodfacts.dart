@@ -144,6 +144,7 @@ export 'src/prices/location_osm_type.dart';
 export 'src/prices/location_type.dart';
 export 'src/prices/maybe_error.dart';
 export 'src/prices/order_by.dart';
+export 'src/prices/predicted_data.dart';
 export 'src/prices/price.dart';
 export 'src/prices/price_per.dart';
 export 'src/prices/price_product.dart';
