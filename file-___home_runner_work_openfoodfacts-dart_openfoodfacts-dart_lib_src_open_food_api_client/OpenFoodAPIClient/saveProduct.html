@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-<span class="returntype"><a href="https://api.dart.dev/stable/3.12.2/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_status/Status-class.html">Status</a></span>&gt;</span></span>
+<span class="returntype"><a href="https://api.dart.dev/stable/3.13.7/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_status/Status-class.html">Status</a></span>&gt;</span></span>
 <span class="name ">saveProduct</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="saveProduct-param-user"><span class="type-annotation"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_user/User-class.html">User</a></span> <span class="parameter-name">user</span>, </span></li>
 <li><span class="parameter" id="saveProduct-param-product"><span class="type-annotation"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_product/Product-class.html">Product</a></span> <span class="parameter-name">product</span>, {</span></li>
 <li><span class="parameter" id="saveProduct-param-uriHelper"><span class="type-annotation"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_utils_uri_helper/UriProductHelper-class.html">UriProductHelper</a></span> <span class="parameter-name">uriHelper</span> = <span class="default-value">uriHelperFoodProd</span>, </span></li>
@@ -99,11 +99,11 @@ or update data in specific language: <a href="https://github.com/openfoodfacts/o
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">static Future&lt;Status&gt; saveProduct(
-  final User user,
-  final Product product, {
-  final UriProductHelper uriHelper = uriHelperFoodProd,
-  final OpenFoodFactsCountry? country,
-  final OpenFoodFactsLanguage? language,
+  User user,
+  Product product, {
+  UriProductHelper uriHelper = uriHelperFoodProd,
+  OpenFoodFactsCountry? country,
+  OpenFoodFactsLanguage? language,
 }) async {
   final Map&lt;String, String&gt; parameterMap = &lt;String, String&gt;{};
   parameterMap.addAll(user.toData());

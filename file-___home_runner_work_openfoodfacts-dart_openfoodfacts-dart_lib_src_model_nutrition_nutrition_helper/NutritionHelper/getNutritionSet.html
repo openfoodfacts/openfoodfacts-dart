@@ -55,7 +55,7 @@
     <section class="multi-line-signature">
       
 <span class="returntype"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_nutrition_nutrition_set/NutritionSet-class.html">NutritionSet</a>?</span>
-<span class="name ">getNutritionSet</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="getNutritionSet-param-nutritionSets"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.12.2/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_nutrition_nutrition_set/NutritionSet-class.html">NutritionSet</a></span>&gt;</span></span> <span class="parameter-name">nutritionSets</span>, </span></li>
+<span class="name ">getNutritionSet</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="getNutritionSet-param-nutritionSets"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.13.7/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_nutrition_nutrition_set/NutritionSet-class.html">NutritionSet</a></span>&gt;</span></span> <span class="parameter-name">nutritionSets</span>, </span></li>
 <li><span class="parameter" id="getNutritionSet-param-filterKey"><span class="type-annotation"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_nutrition_nutrition_set_key/NutritionSetKey-class.html">NutritionSetKey</a></span> <span class="parameter-name">filterKey</span></span></li>
 </ol>)
 
@@ -72,8 +72,8 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">NutritionSet? getNutritionSet(
-  final List&lt;NutritionSet&gt; nutritionSets,
-  final NutritionSetKey filterKey,
+  List&lt;NutritionSet&gt; nutritionSets,
+  NutritionSetKey filterKey,
 ) {
   for (final NutritionSet nutritionSet in nutritionSets) {
     if (filterKey.perSize != nutritionSet.key.perSize) {

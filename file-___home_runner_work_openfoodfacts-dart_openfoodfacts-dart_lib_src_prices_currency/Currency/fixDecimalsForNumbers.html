@@ -54,9 +54,9 @@
 
     <section class="multi-line-signature">
       
-<span class="returntype"><a href="https://api.dart.dev/stable/3.12.2/dart-core/double-class.html">double</a></span>
-<span class="name ">fixDecimalsForNumbers</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="fixDecimalsForNumbers-param-price"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.12.2/dart-core/double-class.html">double</a></span> <span class="parameter-name">price</span>, </span></li>
-<li><span class="parameter" id="fixDecimalsForNumbers-param-decimalNumbers"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.12.2/dart-core/int-class.html">int</a></span> <span class="parameter-name">decimalNumbers</span></span></li>
+<span class="returntype"><a href="https://api.dart.dev/stable/3.13.7/dart-core/double-class.html">double</a></span>
+<span class="name ">fixDecimalsForNumbers</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="fixDecimalsForNumbers-param-price"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.13.7/dart-core/double-class.html">double</a></span> <span class="parameter-name">price</span>, </span></li>
+<li><span class="parameter" id="fixDecimalsForNumbers-param-decimalNumbers"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.13.7/dart-core/int-class.html">int</a></span> <span class="parameter-name">decimalNumbers</span></span></li>
 </ol>)
 
       
@@ -69,10 +69,7 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@visibleForTesting
-static double fixDecimalsForNumbers(
-  final double price,
-  final int decimalNumbers,
-) {
+static double fixDecimalsForNumbers(double price, int decimalNumbers) {
   final int power10 = pow(10, decimalNumbers).round();
   return (price * power10).round() &#47; power10;
 }</code></pre>

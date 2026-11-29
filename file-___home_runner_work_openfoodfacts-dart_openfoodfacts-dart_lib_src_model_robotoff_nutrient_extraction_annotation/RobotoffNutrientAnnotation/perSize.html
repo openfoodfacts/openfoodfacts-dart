@@ -65,7 +65,11 @@
       
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">@JsonKey(name: &#39;nutrition_data_per&#39;, fromJson: PerSize.fromOffTag)
+  <pre class="language-dart"><code class="language-dart">@JsonKey(
+  name: &#39;nutrition_data_per&#39;,
+  fromJson: PerSize.fromOffTag,
+  toJson: PerSize.toOffTag,
+)
 final PerSize? perSize;</code></pre>
 </section>
 

@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">Product.fromJson</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="fromJson-param-json"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.12.2/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.dart.dev/stable/3.12.2/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span></span></li>
+      <span class="name ">Product.fromJson</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="fromJson-param-json"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.13.7/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.dart.dev/stable/3.13.7/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span></span></li>
 </ol>)
     </section>
     
@@ -67,9 +67,9 @@
   final Product result = _$ProductFromJson(json);
 
   void setLanguageString(
-    final ProductField productField,
-    final OpenFoodFactsLanguage language,
-    final String label,
+    ProductField productField,
+    OpenFoodFactsLanguage language,
+    String label,
   ) {
     switch (productField) {
       case ProductField.NAME_IN_LANGUAGES:
@@ -112,10 +112,10 @@
   }
 
   void setLanguageListString(
-    final ProductField productField,
-    final OpenFoodFactsLanguage language,
-    final Map&lt;String, dynamic&gt; json,
-    final String key,
+    ProductField productField,
+    OpenFoodFactsLanguage language,
+    Map&lt;String, dynamic&gt; json,
+    String key,
   ) {
     final List&lt;String&gt;? labels = _jsonValueToList(json[key]);
     if (labels == null) {
@@ -177,10 +177,10 @@
   }
 
   void addInLanguagesData(
-    final ProductField productField,
-    final OpenFoodFactsLanguage language,
-    final Map&lt;String, dynamic&gt; json,
-    final String key,
+    ProductField productField,
+    OpenFoodFactsLanguage language,
+    Map&lt;String, dynamic&gt; json,
+    String key,
   ) {
     switch (productField) {
       case ProductField.NAME_IN_LANGUAGES:
@@ -220,8 +220,8 @@
   }
 
   ProductField? extractProductField(
-    final String key,
-    final Iterable&lt;ProductField&gt; iterable,
+    String key,
+    Iterable&lt;ProductField&gt; iterable,
   ) {
     for (final ProductField productField in iterable) {
       if (key.startsWith(productField.offTag)) {

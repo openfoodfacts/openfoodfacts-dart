@@ -55,7 +55,7 @@
     <section class="multi-line-signature">
       
 <span class="returntype"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_additives/Additives-class.html">Additives</a></span>
-<span class="name ">additivesFromJson</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="additivesFromJson-param-json"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.12.2/dart-core/List-class.html">List</a>?</span> <span class="parameter-name">json</span></span></li>
+<span class="name ">additivesFromJson</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="additivesFromJson-param-json"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.13.7/dart-core/List-class.html">List</a>?</span> <span class="parameter-name">json</span></span></li>
 </ol>)
 
       
@@ -77,8 +77,7 @@
 
   for (int i = 0; i &lt; json.length; i++) {
     ids.add(json[i].toString());
-    String name =
-        &#39;E${json[i].toString().substring(4)}&#39;; &#47;&#47; remove the &#39;en:&#39; header and Capitalize the &#39;E&#39;.
+    String name = &#39;E${json[i].toString().substring(4)}&#39;; &#47;&#47; remove the &#39;en:&#39; header and Capitalize the &#39;E&#39;.
     names.add(name);
   }
 

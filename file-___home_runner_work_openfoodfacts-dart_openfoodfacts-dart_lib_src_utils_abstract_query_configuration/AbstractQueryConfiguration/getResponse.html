@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-<span class="returntype"><a href="https://api.dart.dev/stable/3.12.2/dart-async/Future-class.html">Future</a></span>
+<span class="returntype"><a href="https://api.dart.dev/stable/3.13.7/dart-async/Future-class.html">Future</a></span>
 <span class="name ">getResponse</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="getResponse-param-user"><span class="type-annotation"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_model_user/User-class.html">User</a>?</span> <span class="parameter-name">user</span>, </span></li>
 <li><span class="parameter" id="getResponse-param-uriHelper"><span class="type-annotation"><a href="../../file-___home_runner_work_openfoodfacts-dart_openfoodfacts-dart_lib_src_utils_uri_helper/UriProductHelper-class.html">UriProductHelper</a></span> <span class="parameter-name">uriHelper</span></span></li>
 </ol>)
@@ -72,10 +72,7 @@ dedicates methods in <a href="../../file-___home_runner_work_openfoodfacts-dart_
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Future&lt;Response&gt; getResponse(
-  final User? user,
-  final UriProductHelper uriHelper,
-) async {
+  <pre class="language-dart"><code class="language-dart">Future&lt;Response&gt; getResponse(User? user, UriProductHelper uriHelper) async {
   return HttpHelper().doPostRequest(
     uriHelper.getPostUri(path: getUriPath()),
     getParametersMap(),
