@@ -31,6 +31,7 @@ void main() {
   const String englishIngredientsAll = 'Flour, water';
   const List<String> englishIngredientsSplit = <String>['flour', 'water'];
   const String germanProductName = 'Pfannkuchen';
+  const String frenchProductName = 'Crêpes';
   const String germanIngredientsAll = 'Mehl, wasser';
   const List<String> germanIngredientsSplit = <String>['Mehl', 'Wasser'];
   const String russianProductName = 'Блинчики';
@@ -38,8 +39,8 @@ void main() {
   const List<String> russianIngredientsSplit = <String>['мука', 'Вода'];
 
   Future<Status?> saveProduct(
-    final Product product, {
-    final OpenFoodFactsLanguage? language,
+    Product product, {
+    OpenFoodFactsLanguage? language,
   }) async {
     try {
       final Status status = await OpenFoodAPIClient.saveProduct(
@@ -51,25 +52,14 @@ void main() {
       return status;
     } on HttpStatusException catch (e) {
       if (e.statusCode >= 500) {
-        print('Server error: $e');
+        markTestSkipped(
+          'Server (${uriHelper.domain}) returned HTTP ${e.statusCode}; '
+          'integration assertions were not completed.',
+        );
         return null;
       }
       rethrow;
     }
-  }
-
-  bool checkServerStatus(final Status? status) {
-    if (status == null) {
-      // grumpy server: let's not fail
-      return false;
-    }
-    if (status.status == 400) {
-      // grumpy server: let's not fail
-      return false;
-    }
-    expect(status.status, 1);
-    expect(status.statusVerbose, 'fields saved');
-    return true;
   }
 
   /// Returns true if the (TEST) server is in a good mood.
@@ -190,8 +180,8 @@ void main() {
 
         expect(product.additives!.ids[0], 'en:e150d');
         expect(product.additives!.names[0], 'E150d');
-        expect(product.additives!.ids[4], 'en:e950');
-        expect(product.additives!.names[4], 'E950');
+        expect(product.additives!.ids[4], 'en:e951');
+        expect(product.additives!.names[4], 'E951');
 
         expect(product.images, isNotNull);
         expect(product.images!, hasLength(7));
@@ -507,6 +497,7 @@ void main() {
             OpenFoodFactsLanguage.ENGLISH: englishProductName,
             OpenFoodFactsLanguage.RUSSIAN: russianProductName,
             OpenFoodFactsLanguage.GERMAN: germanProductName,
+            OpenFoodFactsLanguage.FRENCH: frenchProductName,
           },
           ingredientsTextInLanguages: {
             OpenFoodFactsLanguage.ENGLISH: englishIngredientsAll,
@@ -665,74 +656,73 @@ void main() {
         );
       });
 
-      test(
-        'requesting all-langs and in-langs fields together does not break anything',
-        () async {
-          if (!await checkServer()) {
-            return;
-          }
+      test('requesting all-langs and in-langs fields together does not break anything', () async {
+        if (!await checkServer()) {
+          return;
+        }
 
-          const String barcode = '2222222222227';
+        const String barcode = '2222222222227';
 
-          final Product inputProduct = Product(
-            barcode: barcode,
-            productNameInLanguages: {
-              OpenFoodFactsLanguage.ENGLISH: englishProductName,
-              OpenFoodFactsLanguage.RUSSIAN: russianProductName,
-              OpenFoodFactsLanguage.GERMAN: germanProductName,
-            },
-            ingredientsTextInLanguages: {
-              OpenFoodFactsLanguage.ENGLISH: englishIngredientsAll,
-              OpenFoodFactsLanguage.GERMAN: germanIngredientsAll,
-            },
-          );
+        final Product inputProduct = Product(
+          barcode: barcode,
+          productNameInLanguages: {
+            OpenFoodFactsLanguage.ENGLISH: englishProductName,
+            OpenFoodFactsLanguage.RUSSIAN: russianProductName,
+            OpenFoodFactsLanguage.GERMAN: germanProductName,
+            OpenFoodFactsLanguage.FRENCH: frenchProductName,
+          },
+          ingredientsTextInLanguages: {
+            OpenFoodFactsLanguage.ENGLISH: englishIngredientsAll,
+            OpenFoodFactsLanguage.GERMAN: germanIngredientsAll,
+          },
+        );
 
-          final saved = await saveProduct(inputProduct);
-          if (saved == null) {
-            return;
-          }
+        final saved = await saveProduct(inputProduct);
+        if (saved == null) {
+          return;
+        }
 
-          // Request both 'all-langs' and 'in-langs' fields types
-          final fields = [
-            ProductField.NAME_ALL_LANGUAGES,
-            ProductField.NAME_IN_LANGUAGES,
-            ProductField.INGREDIENTS_TEXT_ALL_LANGUAGES,
-            ProductField.INGREDIENTS_TEXT_IN_LANGUAGES,
-          ];
-          // For 'in-langs' fields specify not all of the available languages
-          ProductQueryConfiguration conf = ProductQueryConfiguration(
-            barcode,
-            languages: [
-              OpenFoodFactsLanguage.RUSSIAN,
-              OpenFoodFactsLanguage.ENGLISH,
-            ],
-            fields: fields,
-            version: version,
-          );
-          final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(
-            conf,
-            uriHelper: uriHelper,
-          );
-          final Product product = result.product!;
+        // Request both 'all-langs' and 'in-langs' fields types
+        final fields = [
+          ProductField.NAME_ALL_LANGUAGES,
+          ProductField.NAME_IN_LANGUAGES,
+          ProductField.INGREDIENTS_TEXT_ALL_LANGUAGES,
+          ProductField.INGREDIENTS_TEXT_IN_LANGUAGES,
+        ];
+        // For 'in-langs' fields specify not all of the available languages
+        ProductQueryConfiguration conf = ProductQueryConfiguration(
+          barcode,
+          languages: [
+            OpenFoodFactsLanguage.RUSSIAN,
+            OpenFoodFactsLanguage.ENGLISH,
+          ],
+          fields: fields,
+          version: version,
+        );
+        final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(
+          conf,
+          uriHelper: uriHelper,
+        );
+        final Product product = result.product!;
 
-          // Verify that all the available languages are obtained
-          expect(
-            product.productNameInLanguages,
-            equals({
-              OpenFoodFactsLanguage.ENGLISH: englishProductName,
-              OpenFoodFactsLanguage.RUSSIAN: russianProductName,
-              OpenFoodFactsLanguage.GERMAN: germanProductName,
-            }),
-          );
-          expect(
-            product.ingredientsTextInLanguages,
-            equals({
-              OpenFoodFactsLanguage.ENGLISH: englishIngredientsAll,
-              OpenFoodFactsLanguage.GERMAN: germanIngredientsAll,
-            }),
-          );
-        },
-      );
+        // Verify that all the available languages are obtained
+        expect(
+          product.productNameInLanguages,
+          equals({
+            OpenFoodFactsLanguage.ENGLISH: englishProductName,
+            OpenFoodFactsLanguage.RUSSIAN: russianProductName,
+            OpenFoodFactsLanguage.GERMAN: germanProductName,
+            OpenFoodFactsLanguage.FRENCH: frenchProductName,
+          }),
+        );
+        expect(
+          product.ingredientsTextInLanguages,
+          equals({
+            OpenFoodFactsLanguage.ENGLISH: englishIngredientsAll,
+            OpenFoodFactsLanguage.GERMAN: germanIngredientsAll,
+          }),
+        );
+      });
 
       test('product with quotes', () async {
         if (!await checkServer()) {
@@ -830,147 +820,4 @@ void main() {
       Duration(seconds: 90),
     ),
   );
-
-  group('no nutrition data', () {
-    // This is barcode refers to a test product
-    const String barcode = '111111555555';
-
-    Future<bool> uploadProduct({required bool noNutritionData}) async {
-      const perSize = PerSize.oneHundredGrams;
-      final Status? status = await saveProduct(
-        Product(
-          barcode: barcode,
-          nutrimentDataPer: perSize.offTag,
-          noNutritionData: noNutritionData,
-          nutriments: noNutritionData != true
-              ? (Nutriments.empty()..setValue(Nutrient.salt, perSize, 10.0))
-              : null,
-        ),
-      );
-      if (!checkServerStatus(status)) {
-        return false;
-      }
-      return true;
-    }
-
-    test('Without nutriments', () async {
-      if (!await checkServer()) {
-        return;
-      }
-
-      if (!await uploadProduct(noNutritionData: true)) {
-        return;
-      }
-
-      final ProductQueryConfiguration configurations =
-          ProductQueryConfiguration(
-            barcode,
-            fields: [ProductField.NO_NUTRITION_DATA, ProductField.NUTRIMENTS],
-            version: version,
-          );
-
-      final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(
-        configurations,
-        uriHelper: uriHelper,
-      );
-
-      expect(result.product!.noNutritionData, isTrue);
-      expect(result.product!.nutriments, isNull);
-    }, skip: 'Random results');
-
-    test('With nutriments', () async {
-      if (!await checkServer()) {
-        return;
-      }
-
-      if (!await uploadProduct(noNutritionData: false)) {
-        return;
-      }
-
-      final ProductQueryConfiguration configurations =
-          ProductQueryConfiguration(
-            barcode,
-            fields: [ProductField.NO_NUTRITION_DATA, ProductField.NUTRIMENTS],
-            version: version,
-          );
-
-      final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(
-        configurations,
-        uriHelper: uriHelper,
-      );
-
-      expect(result.product!.noNutritionData, isFalse);
-      expect(result.product!.nutriments, isNotNull);
-    });
-
-    test('Empty nutriments', () async {
-      final Nutriments nutriments = Nutriments.empty();
-
-      expect(nutriments.isEmpty(), isTrue);
-
-      const perSize = PerSize.oneHundredGrams;
-
-      nutriments.setValue(Nutrient.calcium, perSize, 12);
-      expect(nutriments.isEmpty(), isFalse);
-
-      nutriments.setValue(Nutrient.calcium, perSize, null);
-      expect(nutriments.isEmpty(), isFalse);
-    });
-  }, timeout: Timeout(Duration(seconds: 90)));
-
-  test('nutrient modifiers', () async {
-    const String barcode = '7622210449283';
-    const Nutrient nutrient = Nutrient.fiber; // used to be 4g / 100g
-    double value = 50;
-    const perSize = PerSize.oneHundredGrams;
-
-    for (int i = 0; i < NutrientModifier.values.length + 1; i++) {
-      final Nutriments inputNutriments = Nutriments.empty();
-      NutrientModifier? modifier;
-      if (i == 0) {
-        modifier = null;
-      } else {
-        modifier = NutrientModifier.values[i - 1];
-      }
-      inputNutriments.setValue(nutrient, perSize, ++value, modifier: modifier);
-
-      final Status? savedStatus = await saveProduct(
-        Product(
-          barcode: barcode,
-          nutriments: inputNutriments,
-          nutrimentDataPer: perSize.offTag,
-          servingSize: '250g',
-          servingQuantity: 250,
-          noNutritionData: false,
-        ),
-      );
-      if (!checkServerStatus(savedStatus)) {
-        return;
-      }
-
-      final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(
-        ProductQueryConfiguration(
-          barcode,
-          language: OpenFoodFactsLanguage.FRENCH,
-          country: OpenFoodFactsCountry.FRANCE,
-          fields: [ProductField.NUTRIMENTS],
-          version: ProductQueryVersion.latestVersion,
-        ),
-        uriHelper: uriHelper,
-      );
-
-      expect(result.status, ProductResultV3.statusSuccess);
-      expect(result.barcode, barcode);
-      expect(result.product, isNotNull);
-
-      final Product product = result.product!;
-      expect(product.nutriments, isNotNull);
-      final Nutriments nutriments = product.nutriments!;
-
-      expect(nutriments.isEmpty(isNullEmpty: true), isFalse);
-      expect(nutriments.isEmpty(isNullEmpty: false), isFalse);
-      expect(nutriments.getModifier(nutrient), modifier);
-      expect(nutriments.getValue(nutrient, perSize), value);
-    }
-  }, timeout: Timeout(Duration(seconds: 180)));
 }

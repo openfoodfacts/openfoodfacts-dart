@@ -3,6 +3,9 @@ import 'off_tagged.dart';
 import '../utils/unit_helper.dart';
 
 /// Nutrient
+///
+/// cf. get_unit_options_for_nutrient in
+/// https://github.com/openfoodfacts/openfoodfacts-server/blob/main/lib/ProductOpener/Nutrition.pm
 enum Nutrient implements OffTagged {
   /// Salt
   salt(typicalUnit: Unit.G, offTag: 'salt', acceptsPercentDV: false),
@@ -164,7 +167,7 @@ enum Nutrient implements OffTagged {
   polyunsaturatedFat(typicalUnit: Unit.G, offTag: 'polyunsaturated-fat'),
 
   /// Alcohol
-  alcohol(typicalUnit: Unit.PERCENT, offTag: 'alcohol'),
+  alcohol(typicalUnit: Unit.PERCENT_VOL, offTag: 'alcohol'),
 
   /// Pantothenic Acid
   pantothenicAcid(typicalUnit: Unit.MILLI_G, offTag: 'pantothenic-acid'),
@@ -551,16 +554,23 @@ enum Nutrient implements OffTagged {
     offTag: 'hydroxymethylbutyrate',
   ),
 
+  /// Dry residue
+  dryResidue(
+    typicalUnit: Unit.MILLI_G,
+    offTag: 'dry-residue',
+    acceptsPercentDV: false,
+  ),
+
   /// Polydextrose
   polydextrose(typicalUnit: Unit.G, offTag: 'polydextrose');
 
   const Nutrient({
     required this.typicalUnit,
     required this.offTag,
-    bool acceptsPercentDV = true,
+    this._acceptsPercentDV = true,
     this.acceptsIU = false,
     this.probablyPetFood = false,
-  }) : _acceptsPercentDV = acceptsPercentDV;
+  });
 
   /// Typical unit. An educated guess only: may differ according to countries.
   final Unit typicalUnit;
@@ -588,9 +598,27 @@ enum Nutrient implements OffTagged {
   ///
   /// Special case for [offTag] 'energy', which can be found in
   /// [OrderedNutrient], and is a duplicate of 'energy-kj'.
-  static Nutrient? fromOffTag(final String? offTag) => offTag == 'energy'
+  static Nutrient? fromOffTag(String? offTag) => offTag == 'energy'
       ? Nutrient.energyKJ
       : OffTagged.fromOffTag(offTag, Nutrient.values) as Nutrient?;
 
   String getOffTagPerSize(PerSize perSize) => '${offTag}_${perSize.offTag}';
+
+  /// Returns the list of all possible units.
+  List<Unit> getPossibleUnits() {
+    final List<Unit> result = <Unit>[];
+    if (acceptsWeight) {
+      result.addAll(<Unit>[Unit.G, Unit.MILLI_G, Unit.MICRO_G]);
+    }
+    if (acceptsIU) {
+      result.add(Unit.IU);
+    }
+    if (acceptsPercentDV) {
+      result.add(Unit.PERCENT_DV);
+    }
+    if (!result.contains(typicalUnit)) {
+      result.add(typicalUnit);
+    }
+    return result;
+  }
 }
