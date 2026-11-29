@@ -6,8 +6,7 @@ import 'api_version.dart';
 ///
 /// cf. https://openfoodfacts.github.io/openfoodfacts-server/api/ref-api-and-product-schema-change-log/
 class ProductQueryVersion extends ApiVersion {
-  const ProductQueryVersion(final num version)
-    : super(version < 3 ? 3 : version);
+  const ProductQueryVersion(num version) : super(version < 3 ? 3 : version);
 
   // TODO: deprecated from 2026-06-25; remove when old enough
   @Deprecated('Use ProductQueryVersion.latestVersion instead')
@@ -25,13 +24,17 @@ class ProductQueryVersion extends ApiVersion {
   @Deprecated('Use ProductQueryVersion.latestVersion instead')
   static const ProductQueryVersion v3_3 = ProductQueryVersion(3.3);
 
+  // TODO: deprecated from 2026-07-30; remove when old enough
+  @Deprecated('Use ProductQueryVersion.latestVersion instead')
   static const ProductQueryVersion v3_4 = ProductQueryVersion(3.4);
 
-  static const ProductQueryVersion latestVersion = v3_4;
+  static const ProductQueryVersion v3_5 = ProductQueryVersion(3.5);
+
+  static const ProductQueryVersion latestVersion = v3_5;
 
   // TODO: deprecated from 2026-07-27; remove when old enough
   @Deprecated('Source of confusion. Use getApiPath instead.')
-  String getPath(final String barcode) =>
+  String getPath(String barcode) =>
       getApiPath('product/${Uri.encodeComponent(barcode)}/');
 
   // TODO: deprecated from 2026-07-09; remove when old enough
@@ -47,6 +50,7 @@ class ProductQueryVersion extends ApiVersion {
     3.2 => 1001,
     3.3 => 1002,
     3.4 => 1002,
+    3.5 => 1003,
     _ => null,
   };
 }

@@ -4,7 +4,7 @@ import 'off_tagged.dart';
 ///
 /// cf. https://github.com/openfoodfacts/openfoodfacts-server/blob/main/lib/ProductOpener/Nutrition.pm
 enum NutrientModifier implements OffTagged {
-  // TODO(monsieurtanuki) add and test valueNotSpecified(offTag: '-'),
+  remove(offTag: '-'),
   approximately(offTag: '~'),
   maximum(offTag: '\u{2264}'),
   minimum(offTag: '\u{2265}'),
@@ -17,11 +17,11 @@ enum NutrientModifier implements OffTagged {
   final String offTag;
 
   /// Returns the first [NutrientModifier] that matches the [offTag].
-  static NutrientModifier? fromOffTag(final String? offTag) =>
+  static NutrientModifier? fromOffTag(String? offTag) =>
       OffTagged.fromOffTag(offTag, NutrientModifier.values)
           as NutrientModifier?;
 
-  static NutrientModifier? fromValue(final String? value) {
+  static NutrientModifier? fromValue(String? value) {
     if (value == null || value.isEmpty) {
       return null;
     }

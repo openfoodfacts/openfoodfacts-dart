@@ -6,12 +6,13 @@ import 'test_constants.dart';
 /// Tests around the Elastic Search API.
 void main() {
   OpenFoodAPIConfiguration.userAgent = TestConstants.TEST_USER_AGENT;
+  const uriHelper = uriHelperFoodProd;
 
   group('$OpenFoodSearchAPIClient autocomplete', () {
     const int maxSize = 5;
     const OpenFoodFactsLanguage language = OpenFoodFactsLanguage.FRENCH;
 
-    void basicTest(final AutocompleteSearchResult result) {
+    void basicTest(AutocompleteSearchResult result) {
       expect(result.took, greaterThanOrEqualTo(0));
       expect(result.timedOut, false);
       expect(result.options, isNotNull);
@@ -20,9 +21,9 @@ void main() {
 
     Future<AutocompleteSearchResult?> autocomplete({
       required String query,
-      required final List<TaxonomyName> taxonomyNames,
-      required final OpenFoodFactsLanguage language,
-      final Fuzziness fuzziness = Fuzziness.none,
+      required List<TaxonomyName> taxonomyNames,
+      required OpenFoodFactsLanguage language,
+      Fuzziness fuzziness = Fuzziness.none,
     }) async {
       try {
         final AutocompleteSearchResult result =
@@ -32,13 +33,16 @@ void main() {
               language: language,
               size: maxSize,
               fuzziness: fuzziness,
-              uriHelper: uriHelperFoodProd,
+              uriHelper: uriHelper,
             );
         basicTest(result);
         return result;
       } on HttpStatusException catch (e) {
         if (e.statusCode >= 500) {
-          print('Server error: $e');
+          markTestSkipped(
+            'Server (${uriHelper.domain}) returned HTTP ${e.statusCode}; '
+            'integration assertions were not completed.',
+          );
           return null;
         }
         rethrow;
@@ -108,12 +112,17 @@ void main() {
       }
     });
 
+    bool serverDown = false;
+
     Future<void> simpleTest(
-      final TaxonomyName taxonomyName,
-      final String query,
-      final String expectedValue, {
-      final OpenFoodFactsLanguage language = OpenFoodFactsLanguage.FRENCH,
+      TaxonomyName taxonomyName,
+      String query,
+      String expectedValue, {
+      OpenFoodFactsLanguage language = OpenFoodFactsLanguage.FRENCH,
     }) async {
+      if (serverDown) {
+        return;
+      }
       final AutocompleteSearchResult? result = await autocomplete(
         query: query,
         taxonomyNames: <TaxonomyName>[taxonomyName],
@@ -121,6 +130,7 @@ void main() {
         fuzziness: Fuzziness.none,
       );
       if (result == null) {
+        serverDown = true;
         return;
       }
       expect(result.options, isNotEmpty);
