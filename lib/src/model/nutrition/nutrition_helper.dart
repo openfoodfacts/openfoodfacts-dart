@@ -1,0 +1,76 @@
+import '../product.dart';
+import 'nutrition_set.dart';
+import 'nutrition_set_key.dart';
+
+/// Helper for extracting nutrition values from API 3.5.
+class NutritionHelper {
+  // TODO(monsieurtanuki): extract other sets, like 'aggregated_set'
+
+  void setInputSets(Product product, List<NutritionSet> nutritionSets) =>
+      setNutritionSets(product, nutritionSets, 'input_sets');
+
+  void setNutritionSets(
+    Product product,
+    List<NutritionSet> nutritionSets,
+    String tag,
+  ) => product.nutrition = <String, dynamic>{
+    tag: [...nutritionSets.map((item) => item.toJson())],
+  };
+
+  /// Returns the "input sets", which is the most relevant nutrition sets.
+  List<NutritionSet>? getInputSets(Product product) =>
+      getNutritionSets(product, 'input_sets');
+
+  /// Returns true if the product explicitly has no nutrition data on packaging,
+  /// null when unknown.
+  bool? getNoNutritionDataOnPackaging(Product product) =>
+      product.nutrition?['no_nutrition_data_on_packaging'];
+
+  /// Returns the nutrition sets that match a [tag].
+  List<NutritionSet>? getNutritionSets(Product product, String tag) {
+    if (product.nutrition == null) {
+      return null;
+    }
+    final json = product.nutrition![tag];
+    if (json == null) {
+      return null;
+    }
+    final List<NutritionSet> result = <NutritionSet>[];
+    for (final item in json) {
+      final NutritionSet? nutritionSet = NutritionSet.fromJson(item);
+      if (nutritionSet != null) {
+        result.add(nutritionSet);
+      }
+    }
+    return result;
+  }
+
+  /// Returns the nutrition set that match a [filterKey].
+  NutritionSet? getNutritionSet(
+    List<NutritionSet> nutritionSets,
+    NutritionSetKey filterKey,
+  ) {
+    for (final NutritionSet nutritionSet in nutritionSets) {
+      if (filterKey.perSize != nutritionSet.key.perSize) {
+        continue;
+      }
+      if (filterKey.source != nutritionSet.key.source) {
+        continue;
+      }
+      if (filterKey.preparation != nutritionSet.key.preparation) {
+        continue;
+      }
+      return nutritionSet;
+    }
+    return null;
+  }
+
+  /// Returns all the keys of the nutrition sets.
+  List<NutritionSetKey>? getNutritionSetKeys(List<NutritionSet> nutritionSets) {
+    final List<NutritionSetKey> result = <NutritionSetKey>[];
+    for (final NutritionSet nutritionSet in nutritionSets) {
+      result.add(nutritionSet.key);
+    }
+    return result;
+  }
+}
