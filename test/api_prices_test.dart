@@ -260,6 +260,19 @@ void main() {
   group('$OpenPricesAPIClient Prices', () {
     const UriProductHelper uriHelper = uriHelperFoodTest;
 
+    test('Price parses price_per LITER', () {
+      final Price price = Price.fromJson(<String, dynamic>{
+        'id': 1,
+        'price': 1.99,
+        'currency': 'EUR',
+        'date': '2026-11-09',
+        'owner': 'dummy_owner',
+        'created': '2026-11-09T00:00:00Z',
+        'price_per': 'LITER',
+      });
+      expect(price.pricePer, PricePer.liter);
+    });
+
     test('create', () async {
       final Price initialPrice = Price()
         ..productCode = '3560071492755'
