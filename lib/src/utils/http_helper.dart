@@ -25,15 +25,8 @@ class HttpHelper {
 
   @protected
   /// A protected constructor to allow subclasses to create themselves.
-  HttpHelper.internal({
-    http.Client? httpClient,
-    Future<void> Function(Duration)? retryDelay,
-    Random? random,
-  }) : // ignore: prefer_initializing_formals
-       _httpClient = httpClient,
-       // ignore: prefer_initializing_formals
-       _retryDelay = retryDelay,
-       _random = random ?? Random();
+  HttpHelper.internal({this._httpClient, this._retryDelay, Random? random})
+    : _random = random ?? Random();
 
   final http.Client? _httpClient;
   final Future<void> Function(Duration)? _retryDelay;
