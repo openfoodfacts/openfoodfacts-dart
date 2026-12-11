@@ -51,6 +51,7 @@ import 'utils/product_search_query_configuration.dart';
 import 'utils/tag_type.dart';
 import 'utils/taxonomy_query_configuration.dart';
 import 'utils/too_many_requests_exception.dart';
+import 'utils/too_many_requests_manager.dart';
 import 'utils/uri_helper.dart';
 import 'utils/http_status_exception.dart';
 
@@ -310,6 +311,7 @@ class OpenFoodAPIClient {
     User? user,
     UriProductHelper uriHelper = uriHelperFoodProd,
   }) async {
+    await getProductTooManyRequestsManager.waitIfNeeded();
     final Response response = await configuration.getResponse(user, uriHelper);
     TooManyRequestsException.check(response);
     _checkResponse(response, includeCodes: [404]);
