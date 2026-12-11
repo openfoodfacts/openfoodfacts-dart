@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 /// Manager dedicated to "too many requests" server response.
 ///
 /// Typically, the server may limit the number of requests to a [maxCount]
@@ -9,6 +11,12 @@ class TooManyRequestsManager {
   final Duration duration;
 
   final List<int> _requestTimestamps = <int>[];
+
+  @visibleForTesting
+  int get requestCount => _requestTimestamps.length;
+
+  @visibleForTesting
+  void reset() => _requestTimestamps.clear();
 
   /// Waits the needed duration in order to avoid "too many requests" error.
   Future<void> waitIfNeeded() async {
