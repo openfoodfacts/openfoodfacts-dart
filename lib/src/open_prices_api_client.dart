@@ -32,9 +32,13 @@ import 'prices/price_tag.dart';
 import 'prices/price_total_stats.dart';
 import 'prices/receipt_item.dart';
 import 'prices/session.dart';
-import 'prices/update_price_parameters.dart';
-import 'prices/update_proof_parameters.dart';
+import 'prices/create_price_tag_parameters.dart';
 import 'prices/create_proof_parameters.dart';
+import 'prices/create_receipt_item_parameters.dart';
+import 'prices/update_price_parameters.dart';
+import 'prices/update_price_tag_parameters.dart';
+import 'prices/update_proof_parameters.dart';
+import 'prices/update_receipt_item_parameters.dart';
 import 'utils/api_version.dart';
 import 'utils/http_helper.dart';
 import 'utils/open_food_api_configuration.dart';
@@ -893,6 +897,108 @@ class OpenPricesAPIClient {
     return MaybeError<PriceTag>.responseError(response);
   }
 
+  /// Creates a price tag. Returns an error, or either the created price tag or
+  /// null.
+  ///
+  /// This endpoint requires authentication.
+  /// Expects HTTP 201. The returned price tag can be null if we cannot decode it
+  /// (the 201 status code is good enough to say "price tag created!", even if
+  /// we have trouble decoding the response body).
+  /// The `bounding_box` coordinates are ordered `[y_min, x_min, y_max, x_max]`, not x/y first.
+  ///
+  /// cf. https://prices.openfoodfacts.org/api/docs
+  static Future<MaybeError<PriceTag?>> createPriceTag({
+    required CreatePriceTagParameters parameters,
+    required String bearerToken,
+    UriProductHelper uriHelper = uriHelperFoodProd,
+    ApiVersion version = defaultVersion,
+  }) async {
+    final Uri uri = getApiUri(
+      'price-tags',
+      uriHelper: uriHelper,
+      version: version,
+    );
+    final Response response = await HttpHelper().doPostJsonRequest(
+      uri,
+      jsonEncode(parameters.toJson()),
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+    );
+    if (response.statusCode == 201) {
+      try {
+        final Map<String, dynamic> json = HttpHelper().jsonDecodeUtf8(response);
+        return MaybeError<PriceTag>.value(PriceTag.fromJson(json));
+      } catch (e) {
+        return MaybeError<PriceTag>.unreadableResponse(response);
+      }
+    }
+    return MaybeError<PriceTag>.responseError(response);
+  }
+
+  /// Partially updates a price tag.
+  ///
+  /// This endpoint requires authentication.
+  /// Changing the bounding box causes the server to re-run extraction.
+  /// The server returns the updated price tag, which is discarded here; call
+  /// [getPriceTag] to read the new state.
+  ///
+  /// cf. https://prices.openfoodfacts.org/api/docs
+  static Future<MaybeError<bool>> updatePriceTag(
+    int priceTagId, {
+    required UpdatePriceTagParameters parameters,
+    UriProductHelper uriHelper = uriHelperFoodProd,
+    ApiVersion version = defaultVersion,
+    required String bearerToken,
+  }) async {
+    final Uri uri = getApiUri(
+      'price-tags/$priceTagId',
+      uriHelper: uriHelper,
+      version: version,
+    );
+    final Response response = await HttpHelper().doPatchRequest(
+      uri,
+      parameters.toJson(),
+      null,
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+      addUserAgentParameters: false,
+    );
+    if (response.statusCode == 200) {
+      return MaybeError<bool>.value(true);
+    }
+    return MaybeError<bool>.responseError(response);
+  }
+
+  /// Soft-deletes a price tag.
+  ///
+  /// This endpoint requires authentication.
+  /// The server answers 403 when the tag has a linked price, and the tag is not
+  /// removed (it keeps status 0).
+  /// Returns true if successful (HTTP 204).
+  ///
+  /// cf. https://prices.openfoodfacts.org/api/docs
+  static Future<MaybeError<bool>> deletePriceTag({
+    required int priceTagId,
+    UriProductHelper uriHelper = uriHelperFoodProd,
+    ApiVersion version = defaultVersion,
+    required String bearerToken,
+  }) async {
+    final Uri uri = getApiUri(
+      'price-tags/$priceTagId',
+      uriHelper: uriHelper,
+      version: version,
+    );
+    final Response response = await HttpHelper().doDeleteRequest(
+      uri,
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+    );
+    if (response.statusCode == 204) {
+      return MaybeError<bool>.value(true);
+    }
+    return MaybeError<bool>.responseError(response);
+  }
+
   /// Gets receipt items according to the query parameters.
   ///
   /// cf. https://prices.openfoodfacts.org/api/docs
@@ -956,5 +1062,105 @@ class OpenPricesAPIClient {
       }
     }
     return MaybeError<ReceiptItem>.responseError(response);
+  }
+
+  /// Creates a receipt item. Returns an error, or either the created receipt
+  /// item or null.
+  ///
+  /// This endpoint requires authentication.
+  /// Expects HTTP 201. The returned receipt item can be null if we cannot
+  /// decode it (the 201 status code is good enough to say "receipt item
+  /// created!", even if we have trouble decoding the response body).
+  ///
+  /// cf. https://prices.openfoodfacts.org/api/docs
+  static Future<MaybeError<ReceiptItem?>> createReceiptItem({
+    required CreateReceiptItemParameters parameters,
+    required String bearerToken,
+    UriProductHelper uriHelper = uriHelperFoodProd,
+    ApiVersion version = defaultVersion,
+  }) async {
+    final Uri uri = getApiUri(
+      'receipt-items',
+      uriHelper: uriHelper,
+      version: version,
+    );
+    final Response response = await HttpHelper().doPostJsonRequest(
+      uri,
+      jsonEncode(parameters.toJson()),
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+    );
+    if (response.statusCode == 201) {
+      try {
+        final Map<String, dynamic> json = HttpHelper().jsonDecodeUtf8(response);
+        return MaybeError<ReceiptItem>.value(ReceiptItem.fromJson(json));
+      } catch (e) {
+        return MaybeError<ReceiptItem>.unreadableResponse(response);
+      }
+    }
+    return MaybeError<ReceiptItem>.responseError(response);
+  }
+
+  /// Partially updates a receipt item.
+  ///
+  /// This endpoint requires authentication.
+  /// The server returns the updated receipt item, which is discarded here; call
+  /// [getReceiptItem] to read the new state.
+  ///
+  /// cf. https://prices.openfoodfacts.org/api/docs
+  static Future<MaybeError<bool>> updateReceiptItem(
+    int receiptItemId, {
+    required UpdateReceiptItemParameters parameters,
+    UriProductHelper uriHelper = uriHelperFoodProd,
+    ApiVersion version = defaultVersion,
+    required String bearerToken,
+  }) async {
+    final Uri uri = getApiUri(
+      'receipt-items/$receiptItemId',
+      uriHelper: uriHelper,
+      version: version,
+    );
+    final Response response = await HttpHelper().doPatchRequest(
+      uri,
+      parameters.toJson(),
+      null,
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+      addUserAgentParameters: false,
+    );
+    if (response.statusCode == 200) {
+      return MaybeError<bool>.value(true);
+    }
+    return MaybeError<bool>.responseError(response);
+  }
+
+  /// Hard-deletes a receipt item.
+  ///
+  /// This endpoint requires authentication.
+  /// Unlike price tags (which are soft-deleted by setting status to 0),
+  /// receipt items are permanently deleted.
+  /// Returns true if successful (HTTP 204).
+  ///
+  /// cf. https://prices.openfoodfacts.org/api/docs
+  static Future<MaybeError<bool>> deleteReceiptItem({
+    required int receiptItemId,
+    UriProductHelper uriHelper = uriHelperFoodProd,
+    ApiVersion version = defaultVersion,
+    required String bearerToken,
+  }) async {
+    final Uri uri = getApiUri(
+      'receipt-items/$receiptItemId',
+      uriHelper: uriHelper,
+      version: version,
+    );
+    final Response response = await HttpHelper().doDeleteRequest(
+      uri,
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+    );
+    if (response.statusCode == 204) {
+      return MaybeError<bool>.value(true);
+    }
+    return MaybeError<bool>.responseError(response);
   }
 }
