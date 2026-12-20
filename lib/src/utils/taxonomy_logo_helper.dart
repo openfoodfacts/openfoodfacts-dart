@@ -371,6 +371,28 @@ class TaxonomyLogoHelper {
     if (manifest == null) {
       return null;
     }
+    return _resolveFromManifest(manifest, category, tag, preference);
+  }
+
+  /// Loads the manifest (if not cached) and resolves the logo [Uri] for [category] and [tag].
+  Future<Uri?> getLogoUri(
+    LogoCategory category,
+    String tag, {
+    LogoFormatPreference preference = LogoFormatPreference.preferSvg,
+    bool forceRefresh = false,
+  }) async {
+    final TaxonomyLogoManifest manifest = await loadManifest(
+      forceRefresh: forceRefresh,
+    );
+    return _resolveFromManifest(manifest, category, tag, preference);
+  }
+
+  Uri? _resolveFromManifest(
+    TaxonomyLogoManifest manifest,
+    LogoCategory category,
+    String tag,
+    LogoFormatPreference preference,
+  ) {
     final String slug = normalizeTag(tag);
     final String? relPath = manifest.lookupRelativePath(
       category,
@@ -385,17 +407,6 @@ class TaxonomyLogoHelper {
         .where((String s) => s.isNotEmpty)
         .toList();
     return baseUri.resolveUri(Uri(pathSegments: segments));
-  }
-
-  /// Loads the manifest (if not cached) and resolves the logo [Uri] for [category] and [tag].
-  Future<Uri?> getLogoUri(
-    LogoCategory category,
-    String tag, {
-    LogoFormatPreference preference = LogoFormatPreference.preferSvg,
-    bool forceRefresh = false,
-  }) async {
-    await loadManifest(forceRefresh: forceRefresh);
-    return resolveLogoUriSync(category, tag, preference: preference);
   }
 
   /// Convenience helper returning the resolved URL string or `null`.

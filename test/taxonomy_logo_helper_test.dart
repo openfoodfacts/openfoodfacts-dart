@@ -292,5 +292,65 @@ void main() {
       expect(olderManifest.brands['nutella'], 'xx/brands/Nutella.svg');
       expect(helper.hasCachedManifest, isFalse);
     });
+
+    test('resolves parallel async lookup even when a newer load prevents caching it', () async {
+      final Completer<http.Response> firstCompleter =
+          Completer<http.Response>();
+      final Completer<http.Response> secondCompleter =
+          Completer<http.Response>();
+      int requestCount = 0;
+
+      final MockClient client = MockClient((_) {
+        requestCount++;
+        return requestCount == 1
+            ? firstCompleter.future
+            : secondCompleter.future;
+      });
+
+      final TaxonomyLogoHelper helper = TaxonomyLogoHelper(
+        baseUri: Uri.parse('https://cdn.example.org/brand-images'),
+        httpClient: client,
+      );
+
+      final Future<Uri?> firstLookup = helper.getLogoUri(
+        LogoCategory.brands,
+        'nutella',
+      );
+      final Future<Uri?> secondLookup = helper.getLogoUri(
+        LogoCategory.stores,
+        'carrefour',
+      );
+
+      // First request finishes before second while cache write is gated by generation.
+      firstCompleter.complete(
+        http.Response(
+          jsonEncode(<String, dynamic>{
+            'version': 1,
+            'brands': <String, String>{'nutella': 'xx/brands/first.svg'},
+          }),
+          200,
+        ),
+      );
+      expect(
+        (await firstLookup).toString(),
+        'https://cdn.example.org/brand-images/xx/brands/first.svg',
+      );
+      expect(helper.hasCachedManifest, isFalse);
+
+      secondCompleter.complete(
+        http.Response(
+          jsonEncode(<String, dynamic>{
+            'version': 2,
+            'stores': <String, String>{'carrefour': 'xx/stores/second.svg'},
+          }),
+          200,
+        ),
+      );
+      expect(
+        (await secondLookup).toString(),
+        'https://cdn.example.org/brand-images/xx/stores/second.svg',
+      );
+      expect(helper.hasCachedManifest, isTrue);
+    });
   });
 }
