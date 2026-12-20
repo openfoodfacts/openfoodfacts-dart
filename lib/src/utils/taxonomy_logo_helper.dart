@@ -166,45 +166,134 @@ class TaxonomyLogoHelper {
   final http.Client? httpClient;
 
   TaxonomyLogoManifest? _cachedManifest;
+  int _loadGeneration = 0;
 
   static final RegExp _langPrefixRegex = RegExp(r'^[a-z]{2,3}:');
   static final RegExp _apostropheRegex = RegExp(r"['’`]");
   static final RegExp _nonAlnumRegex = RegExp(r'[^a-z0-9]+');
   static final RegExp _trimHyphensRegex = RegExp(r'^-+|-+$');
 
-  static const Map<String, String> _diacriticsMap = <String, String>{
-    'à': 'a',
-    'á': 'a',
-    'â': 'a',
-    'ã': 'a',
-    'ä': 'a',
-    'å': 'a',
-    'æ': 'ae',
-    'ç': 'c',
-    'è': 'e',
-    'é': 'e',
-    'ê': 'e',
-    'ë': 'e',
-    'ì': 'i',
-    'í': 'i',
-    'î': 'i',
-    'ï': 'i',
-    'ñ': 'n',
-    'ò': 'o',
-    'ó': 'o',
-    'ô': 'o',
-    'õ': 'o',
-    'ö': 'o',
-    'ø': 'o',
-    'œ': 'oe',
-    'ù': 'u',
-    'ú': 'u',
-    'û': 'u',
-    'ü': 'u',
-    'ý': 'y',
-    'ÿ': 'y',
-    'ß': 'ss',
+  static const Map<String, String> _nfkdGroups = <String, String>{
+    '0': '⁰₀',
+    '03': '↉',
+    '1': '¹₁⅟',
+    '110': '⅒',
+    '12': '½',
+    '13': '⅓',
+    '14': '¼',
+    '15': '⅕',
+    '16': '⅙',
+    '17': '⅐',
+    '18': '⅛',
+    '19': '⅑',
+    '2': '²₂',
+    '23': '⅔',
+    '25': '⅖',
+    '3': '³₃',
+    '34': '¾',
+    '35': '⅗',
+    '38': '⅜',
+    '4': '⁴₄',
+    '45': '⅘',
+    '5': '⁵₅',
+    '56': '⅚',
+    '58': '⅝',
+    '6': '⁶₆',
+    '7': '⁷₇',
+    '78': '⅞',
+    '8': '⁸₈',
+    '9': '⁹₉',
+    'a': 'ªÀÁÂÃÄÅàáâãäåĀāĂăĄąǍǎǞǟǠǡǺǻȀȁȂȃȦȧᴬᵃḀḁẚẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặₐÅ',
+    'a/c': '℀',
+    'a/s': '℁',
+    'b': 'ᴮᵇḂḃḄḅḆḇℬ',
+    'c': 'ÇçĆćĈĉĊċČčᶜḈḉℂ℃ℭⅭⅽ',
+    'c/o': '℅',
+    'c/u': '℆',
+    'd': 'ĎďᴰᵈḊḋḌḍḎḏḐḑḒḓⅅⅆⅮⅾ',
+    'dz': 'ǄǅǆǱǲǳ',
+    'e': 'ÈÉÊËèéêëĒēĔĕĖėĘęĚěȄȅȆȇȨȩᴱᵉḔḕḖḗḘḙḚḛḜḝẸẹẺẻẼẽẾếỀềỂểỄễỆệₑℯℰⅇ',
+    'f': 'ᶠḞḟ℉ℱ',
+    'fax': '℻',
+    'ff': 'ﬀ',
+    'ffi': 'ﬃ',
+    'ffl': 'ﬄ',
+    'fi': 'ﬁ',
+    'fl': 'ﬂ',
+    'g': 'ĜĝĞğĠġĢģǦǧǴǵᴳᵍḠḡℊ',
+    'h': 'ĤĥȞȟʰᴴḢḣḤḥḦḧḨḩḪḫẖₕℋℌℍℎ',
+    'i': 'ÌÍÎÏìíîïĨĩĪīĬĭĮįİǏǐȈȉȊȋᴵᵢḬḭḮḯỈỉỊịⁱℐℑℹⅈⅠⅰ',
+    'ii': 'Ⅱⅱ',
+    'iii': 'Ⅲⅲ',
+    'ij': 'Ĳĳ',
+    'iv': 'Ⅳⅳ',
+    'ix': 'Ⅸⅸ',
+    'j': 'Ĵĵǰʲᴶⅉⱼ',
+    'k': 'ĶķǨǩᴷᵏḰḱḲḳḴḵₖK',
+    'l': 'ĹĺĻļĽľĿŀˡᴸḶḷḸḹḺḻḼḽₗℒℓⅬⅼ',
+    'lj': 'Ǉǈǉ',
+    'm': 'ᴹᵐḾḿṀṁṂṃₘℳⅯⅿ',
+    'n': 'ÑñŃńŅņŇňŉǸǹᴺṄṅṆṇṈṉṊṋⁿₙℕ',
+    'nj': 'Ǌǋǌ',
+    'no': '№',
+    'o': 'ºÒÓÔÕÖòóôõöŌōŎŏŐőƠơǑǒǪǫǬǭȌȍȎȏȪȫȬȭȮȯȰȱᴼᵒṌṍṎṏṐṑṒṓỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợₒℴ',
+    'p': 'ᴾᵖṔṕṖṗₚℙ',
+    'q': 'ℚ',
+    'r': 'ŔŕŖŗŘřȐȑȒȓʳᴿᵣṘṙṚṛṜṝṞṟℛℜℝ',
+    'rs': '₨',
+    's': 'ŚśŜŝŞşŠšſȘșˢṠṡṢṣṤṥṦṧṨṩẛₛ',
+    'sm': '℠',
+    'st': 'ﬅﬆ',
+    't': 'ŢţŤťȚțᵀᵗṪṫṬṭṮṯṰṱẗₜ',
+    'tel': '℡',
+    'tm': '™',
+    'u': 'ÙÚÛÜùúûüŨũŪūŬŭŮůŰűŲųƯưǓǔǕǖǗǘǙǚǛǜȔȕȖȗᵁᵘᵤṲṳṴṵṶṷṸṹṺṻỤụỦủỨứỪừỬửỮữỰự',
+    'v': 'ᵛᵥṼṽṾṿⅤⅴⱽ',
+    'vi': 'Ⅵⅵ',
+    'vii': 'Ⅶⅶ',
+    'viii': 'Ⅷⅷ',
+    'w': 'ŴŵʷᵂẀẁẂẃẄẅẆẇẈẉẘ',
+    'x': 'ˣẊẋẌẍₓⅩⅹ',
+    'xi': 'Ⅺⅺ',
+    'xii': 'Ⅻⅻ',
+    'y': 'ÝýÿŶŷŸȲȳʸẎẏẙỲỳỴỵỶỷỸỹ',
+    'z': 'ŹźŻżŽžᶻẐẑẒẓẔẕℤℨ',
   };
+
+  static final Map<int, String> _nfkdAsciiMap = _buildNfkdAsciiMap();
+
+  static Map<int, String> _buildNfkdAsciiMap() {
+    final Map<int, String> map = <int, String>{};
+    _nfkdGroups.forEach((String ascii, String chars) {
+      for (final int rune in chars.runes) {
+        map[rune] = ascii;
+      }
+    });
+    return map;
+  }
+
+  static String _toNfkdAscii(String input) {
+    final StringBuffer asciiBuffer = StringBuffer();
+    for (final int rune in input.runes) {
+      if (rune <= 0x7F) {
+        asciiBuffer.writeCharCode(rune);
+      } else if (rune >= 0xFF01 && rune <= 0xFF5E) {
+        asciiBuffer.writeCharCode(rune - 0xFEE0);
+      } else if (rune == 0x00A0 ||
+          (rune >= 0x2000 && rune <= 0x200A) ||
+          rune == 0x202F ||
+          rune == 0x205F ||
+          rune == 0x3000) {
+        asciiBuffer.write(' ');
+      } else {
+        final String? mapped = _nfkdAsciiMap[rune];
+        if (mapped != null) {
+          asciiBuffer.write(mapped);
+        }
+      }
+    }
+    return asciiBuffer.toString();
+  }
 
   /// Returns `true` if a manifest has already been loaded and cached.
   bool get hasCachedManifest => _cachedManifest != null;
@@ -212,6 +301,7 @@ class TaxonomyLogoHelper {
   /// Clears any cached [TaxonomyLogoManifest].
   void clearCache() {
     _cachedManifest = null;
+    _loadGeneration++;
   }
 
   /// Normalizes a raw brand or store tag (e.g. `xx:nutella`, `Nutella`, `L'Oréal`) into a slug.
@@ -226,19 +316,13 @@ class TaxonomyLogoHelper {
     if (withoutLang.isEmpty) {
       return '';
     }
-    final StringBuffer asciiBuffer = StringBuffer();
-    for (int i = 0; i < withoutLang.length; i++) {
-      final String ch = withoutLang[i];
-      asciiBuffer.write(_diacriticsMap[ch] ?? ch);
-    }
-    final String noApostrophes = asciiBuffer.toString().replaceAll(
-      _apostropheRegex,
-      '',
-    );
-    final String slug = noApostrophes
+    // Emulates `unicodedata.normalize("NFKD", ...).encode("ascii", "ignore")`,
+    // dropping combining diacritical marks and unmapped non-ASCII runes.
+    final String asciiLower = _toNfkdAscii(withoutLang).toLowerCase();
+    final String noApostrophes = asciiLower.replaceAll(_apostropheRegex, '');
+    return noApostrophes
         .replaceAll(_nonAlnumRegex, '-')
         .replaceAll(_trimHyphensRegex, '');
-    return slug;
   }
 
   /// Loads and caches the manifest from `baseUri/manifestPath`.
@@ -246,6 +330,7 @@ class TaxonomyLogoHelper {
     if (!forceRefresh && _cachedManifest != null) {
       return _cachedManifest!;
     }
+    final int generation = ++_loadGeneration;
     final http.Client client = httpClient ?? http.Client();
     final bool ownsClient = httpClient == null;
     try {
@@ -265,7 +350,9 @@ class TaxonomyLogoHelper {
       final TaxonomyLogoManifest manifest = TaxonomyLogoManifest.fromJson(
         decoded,
       );
-      _cachedManifest = manifest;
+      if (generation == _loadGeneration) {
+        _cachedManifest = manifest;
+      }
       return manifest;
     } finally {
       if (ownsClient) {

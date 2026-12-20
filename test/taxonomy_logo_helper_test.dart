@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -13,6 +14,19 @@ void main() {
       expect(TaxonomyLogoHelper.normalizeTag('en:carrefour'), 'carrefour');
       expect(TaxonomyLogoHelper.normalizeTag('Carrefour'), 'carrefour');
       expect(TaxonomyLogoHelper.normalizeTag("L'Oréal"), 'loreal');
+      expect(TaxonomyLogoHelper.normalizeTag("L'Ore\u0301al"), 'loreal');
+      expect(
+        TaxonomyLogoHelper.normalizeTag('Vičiūnai-Konzern'),
+        'viciunai-konzern',
+      );
+      expect(
+        TaxonomyLogoHelper.normalizeTag('Vic\u030ciu\u0304nai-Konzern'),
+        'viciunai-konzern',
+      );
+      expect(TaxonomyLogoHelper.normalizeTag('Sujātā'), 'sujata');
+      expect(TaxonomyLogoHelper.normalizeTag('Suja\u0304ta\u0304'), 'sujata');
+      expect(TaxonomyLogoHelper.normalizeTag('Ｎｕｔｅｌｌａ'), 'nutella');
+      expect(TaxonomyLogoHelper.normalizeTag('ﬁancée'), 'fiancee');
       expect(TaxonomyLogoHelper.normalizeTag('&pizza'), 'pizza');
       expect(TaxonomyLogoHelper.normalizeTag('7-Up'), '7-up');
       expect(TaxonomyLogoHelper.normalizeTag('  fr:   '), '');
@@ -29,6 +43,9 @@ void main() {
         'and-pizza': 'xx/brands/&pizza.svg',
         '3m-company': 'xx/brands/3M Company.svg',
         'cest-qui-le-patron': "xx/brands/C'est-qui-le-Patron-?!.png",
+        'viciunai-konzern': 'xx/brands/Viciunai-Konzern.svg',
+        'sujata': 'xx/brands/Sujata.png',
+        'loreal': 'xx/brands/Loreal.svg',
         '1664': 'xx/brands/1664.jpg',
       },
       'stores': <String, String>{
@@ -122,6 +139,28 @@ void main() {
         stores.resolveStoreLogoUriSync('Carrefour').toString(),
         'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/stores/Carrefour.svg',
       );
+      expect(
+        brands.resolveBrandLogoUriSync('Vičiūnai-Konzern').toString(),
+        'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/brands/Viciunai-Konzern.svg',
+      );
+      expect(
+        brands
+            .resolveBrandLogoUriSync('Vic\u030ciu\u0304nai-Konzern')
+            .toString(),
+        'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/brands/Viciunai-Konzern.svg',
+      );
+      expect(
+        brands.resolveBrandLogoUriSync('Sujātā').toString(),
+        'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/brands/Sujata.png',
+      );
+      expect(
+        brands.resolveBrandLogoUriSync('Suja\u0304ta\u0304').toString(),
+        'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/brands/Sujata.png',
+      );
+      expect(
+        brands.resolveBrandLogoUriSync("L'Ore\u0301al").toString(),
+        'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/brands/Loreal.svg',
+      );
     });
 
     test(
@@ -161,6 +200,96 @@ void main() {
         helper.loadManifest(),
         throwsA(isA<http.ClientException>()),
       );
+      expect(helper.hasCachedManifest, isFalse);
+    });
+
+    test(
+      'ignores stale manifest responses when a newer load has started',
+      () async {
+        final Completer<http.Response> staleCompleter =
+            Completer<http.Response>();
+        final Completer<http.Response> freshCompleter =
+            Completer<http.Response>();
+        int requestCount = 0;
+
+        final MockClient client = MockClient((_) {
+          requestCount++;
+          return requestCount == 1
+              ? staleCompleter.future
+              : freshCompleter.future;
+        });
+
+        final TaxonomyLogoHelper helper = TaxonomyLogoHelper(
+          baseUri: Uri.parse('https://cdn.example.org/brand-images'),
+          httpClient: client,
+        );
+
+        final Future<TaxonomyLogoManifest> olderLoad = helper.loadManifest();
+        final Future<TaxonomyLogoManifest> newerLoad = helper.loadManifest(
+          forceRefresh: true,
+        );
+
+        freshCompleter.complete(
+          http.Response(
+            jsonEncode(<String, dynamic>{
+              'version': 2,
+              'brands': <String, String>{'nutella': 'xx/brands/new.svg'},
+            }),
+            200,
+          ),
+        );
+        final TaxonomyLogoManifest newerManifest = await newerLoad;
+        expect(newerManifest.version, 2);
+        expect(
+          helper.resolveLogoUriSync(LogoCategory.brands, 'nutella').toString(),
+          'https://cdn.example.org/brand-images/xx/brands/new.svg',
+        );
+
+        staleCompleter.complete(
+          http.Response(
+            jsonEncode(<String, dynamic>{
+              'version': 1,
+              'brands': <String, String>{'nutella': 'xx/brands/stale.svg'},
+            }),
+            200,
+          ),
+        );
+        final TaxonomyLogoManifest olderManifest = await olderLoad;
+        expect(olderManifest.version, 1);
+        expect(
+          helper.resolveLogoUriSync(LogoCategory.brands, 'nutella').toString(),
+          'https://cdn.example.org/brand-images/xx/brands/new.svg',
+        );
+      },
+    );
+
+    test('keeps cache empty if newest overlapping load fails before older completes', () async {
+      final Completer<http.Response> olderCompleter =
+          Completer<http.Response>();
+      final Completer<http.Response> newerCompleter =
+          Completer<http.Response>();
+      int requestCount = 0;
+
+      final MockClient client = MockClient((_) {
+        requestCount++;
+        return requestCount == 1
+            ? olderCompleter.future
+            : newerCompleter.future;
+      });
+
+      final TaxonomyLogoHelper helper = TaxonomyLogoHelper(httpClient: client);
+
+      final Future<TaxonomyLogoManifest> olderLoad = helper.loadManifest();
+      final Future<TaxonomyLogoManifest> newerLoad = helper.loadManifest(
+        forceRefresh: true,
+      );
+
+      newerCompleter.complete(http.Response('Server Error', 500));
+      await expectLater(newerLoad, throwsA(isA<http.ClientException>()));
+
+      olderCompleter.complete(http.Response(manifestJson, 200));
+      final TaxonomyLogoManifest olderManifest = await olderLoad;
+      expect(olderManifest.brands['nutella'], 'xx/brands/Nutella.svg');
       expect(helper.hasCachedManifest, isFalse);
     });
   });
