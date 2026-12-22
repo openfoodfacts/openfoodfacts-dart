@@ -27,6 +27,15 @@ void main() {
       expect(TaxonomyLogoHelper.normalizeTag('Suja\u0304ta\u0304'), 'sujata');
       expect(TaxonomyLogoHelper.normalizeTag('Ｎｕｔｅｌｌａ'), 'nutella');
       expect(TaxonomyLogoHelper.normalizeTag('ﬁancée'), 'fiancee');
+      expect(TaxonomyLogoHelper.normalizeTag('oﬃce'), 'office');
+      expect(TaxonomyLogoHelper.normalizeTag('Brand ①'), 'brand-1');
+      expect(TaxonomyLogoHelper.normalizeTag('BRAND ①'), 'brand-1');
+      expect(TaxonomyLogoHelper.normalizeTag('Brand ⓐ'), 'brand-a');
+      expect(TaxonomyLogoHelper.normalizeTag('Brand 𝔞'), 'brand-a');
+      expect(TaxonomyLogoHelper.normalizeTag('Brand ⑴'), 'brand-1');
+      expect(TaxonomyLogoHelper.normalizeTag('Ångström'), 'angstrom');
+      expect(TaxonomyLogoHelper.normalizeTag('Louis Ⅳ'), 'louis-iv');
+      expect(TaxonomyLogoHelper.normalizeTag('test ¼'), 'test-14');
       expect(TaxonomyLogoHelper.normalizeTag('&pizza'), 'pizza');
       expect(TaxonomyLogoHelper.normalizeTag('7-Up'), '7-up');
       expect(TaxonomyLogoHelper.normalizeTag('  fr:   '), '');
@@ -46,6 +55,7 @@ void main() {
         'viciunai-konzern': 'xx/brands/Viciunai-Konzern.svg',
         'sujata': 'xx/brands/Sujata.png',
         'loreal': 'xx/brands/Loreal.svg',
+        'brand-1': 'xx/brands/Brand ①.svg',
         '1664': 'xx/brands/1664.jpg',
       },
       'stores': <String, String>{
@@ -66,7 +76,7 @@ void main() {
           request.url.toString(),
           'https://cdn.example.org/brand-images/index.json',
         );
-        return http.Response(manifestJson, 200);
+        return http.Response.bytes(utf8.encode(manifestJson), 200);
       });
 
       final TaxonomyLogoHelper helper = TaxonomyLogoHelper(
@@ -161,6 +171,10 @@ void main() {
         brands.resolveBrandLogoUriSync("L'Ore\u0301al").toString(),
         'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/brands/Loreal.svg',
       );
+      expect(
+        brands.resolveBrandLogoUriSync('Brand ①').toString(),
+        'https://raw.githubusercontent.com/openfoodfacts/brand-images/main/xx/brands/Brand%20%E2%91%A0.svg',
+      );
     });
 
     test(
@@ -171,7 +185,7 @@ void main() {
             request.url.toString(),
             'https://openfoodfacts.github.io/brand-images/index.json',
           );
-          return http.Response(manifestJson, 200);
+          return http.Response.bytes(utf8.encode(manifestJson), 200);
         });
 
         final TaxonomyLogoHelper helper = TaxonomyLogoHelper(
@@ -201,6 +215,60 @@ void main() {
         throwsA(isA<http.ClientException>()),
       );
       expect(helper.hasCachedManifest, isFalse);
+    });
+
+    test('accepts empty category objects and preserves cache on invalid category-map types', () async {
+      int call = 0;
+      final MockClient client = MockClient((_) async {
+        call++;
+        if (call == 1) {
+          return http.Response.bytes(utf8.encode(manifestJson), 200);
+        }
+        if (call == 2) {
+          return http.Response('{"brands":[],"stores":[]}', 200);
+        }
+        return http.Response('{"version":1,"brands":{},"stores":{}}', 200);
+      });
+
+      final TaxonomyLogoHelper helper = TaxonomyLogoHelper(
+        baseUri: Uri.parse('https://cdn.example.org/brand-images'),
+        httpClient: client,
+      );
+
+      await helper.loadManifest();
+      expect(
+        helper.resolveLogoUriSync(LogoCategory.brands, 'Brand ①').toString(),
+        'https://cdn.example.org/brand-images/xx/brands/Brand%20%E2%91%A0.svg',
+      );
+      expect(
+        helper.resolveLogoUriSync(LogoCategory.brands, 'nutella').toString(),
+        'https://cdn.example.org/brand-images/xx/brands/Nutella.svg',
+      );
+
+      // Invalid category-map types must reject without wiping the cached manifest.
+      await expectLater(
+        helper.loadManifest(forceRefresh: true),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        helper.resolveLogoUriSync(LogoCategory.brands, 'nutella').toString(),
+        'https://cdn.example.org/brand-images/xx/brands/Nutella.svg',
+      );
+
+      // Valid empty objects are still accepted.
+      final TaxonomyLogoManifest emptyManifest = await helper.loadManifest(
+        forceRefresh: true,
+      );
+      expect(emptyManifest.brands, isEmpty);
+      expect(emptyManifest.stores, isEmpty);
+      expect(helper.resolveLogoUriSync(LogoCategory.brands, 'nutella'), isNull);
+
+      expect(
+        () => TaxonomyLogoManifest.fromJson(<String, dynamic>{
+          'raster': <String>[],
+        }),
+        throwsA(isA<FormatException>()),
+      );
     });
 
     test(
@@ -287,7 +355,9 @@ void main() {
       newerCompleter.complete(http.Response('Server Error', 500));
       await expectLater(newerLoad, throwsA(isA<http.ClientException>()));
 
-      olderCompleter.complete(http.Response(manifestJson, 200));
+      olderCompleter.complete(
+        http.Response.bytes(utf8.encode(manifestJson), 200),
+      );
       final TaxonomyLogoManifest olderManifest = await olderLoad;
       expect(olderManifest.brands['nutella'], 'xx/brands/Nutella.svg');
       expect(helper.hasCachedManifest, isFalse);
