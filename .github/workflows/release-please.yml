@@ -15,7 +15,7 @@
         
         - name: Release-Please
           id: release
-          uses: googleapis/release-please-action@v5.0.0
+          uses: googleapis/release-please-action@v5.0.4
           with:
             token: ${{ secrets.OPENFOODFACTS_BOT_PAT }}
             release-type: dart
