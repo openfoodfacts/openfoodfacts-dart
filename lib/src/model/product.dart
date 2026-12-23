@@ -623,7 +623,7 @@ class Product extends JsonObject {
 
   // TODO: deprecated from 2026-07-09; remove when old enough
   @Deprecated('Use environmentalScoreGrade and API V3.1+ instead')
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   String? get ecoscoreGrade => ecoscoreGradeV3;
 
   // TODO: deprecated from 2026-07-09; remove when old enough
@@ -638,7 +638,7 @@ class Product extends JsonObject {
 
   // TODO: deprecated from 2026-07-09; remove when old enough
   @Deprecated('Use environmentalScoreScore and API V3.1+ instead')
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   double? get ecoscoreScore => ecoscoreScoreV3;
 
   // TODO: deprecated from 2026-07-09; remove when old enough
@@ -653,7 +653,7 @@ class Product extends JsonObject {
 
   // TODO: deprecated from 2026-07-09; remove when old enough
   @Deprecated('Use environmentalScoreData and API V3.1+ instead')
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   EcoscoreData? get ecoscoreData => ecoscoreDataV3;
 
   // TODO: deprecated from 2026-07-09; remove when old enough
