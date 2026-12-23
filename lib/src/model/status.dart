@@ -10,6 +10,8 @@ class Status extends JsonObject {
   static const wrongUserOrPasswordErrorMessage =
       'Incorrect user name or password';
 
+  static const String invalidCodeErrorMessage = 'no code or invalid code';
+
   static const String openNewIssueUrl =
       'https://github.com/openfoodfacts/openfoodfacts-dart/issues/new';
 
@@ -89,6 +91,10 @@ class Status extends JsonObject {
   /// false otherwise.
   bool isWrongUsernameOrPassword() =>
       statusVerbose == wrongUserOrPasswordErrorMessage;
+
+  /// Returns true if this [Status] is caused by a missing or invalid barcode,
+  /// false otherwise.
+  bool isInvalidCode() => statusVerbose == invalidCodeErrorMessage;
 
   @override
   Map<String, dynamic> toJson() => _$StatusToJson(this);
