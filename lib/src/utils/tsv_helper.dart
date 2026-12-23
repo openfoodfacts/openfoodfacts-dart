@@ -44,7 +44,7 @@ class TsvHelper {
       brands: brands,
       nutriscore: nutriscore,
     );
-    product.ecoscoreGrade = ecoscoreGrade;
+    product.environmentalScoreGrade = ecoscoreGrade;
     product.novaGroup = novaGroup;
 
     return product;

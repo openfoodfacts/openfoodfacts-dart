@@ -17,7 +17,7 @@ class ProductFreshness {
   final Set<ProductImprovement> improvements;
 
   factory ProductFreshness.fromProduct(Product product) => ProductFreshness._(
-    isEcoscoreReady: product.ecoscoreScore != null,
+    isEcoscoreReady: product.environmentalScoreScore != null,
     isNutriscoreReady: product.nutriscore != null,
     isIngredientsReady:
         product.ingredientsTags != null && product.ingredientsTags!.isNotEmpty,

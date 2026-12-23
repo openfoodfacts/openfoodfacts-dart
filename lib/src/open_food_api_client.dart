@@ -259,7 +259,7 @@ class OpenFoodAPIClient {
   /// ```dart
   ///   ProductQueryConfiguration config = ProductQueryConfiguration(
   ///     '5449000131805',
-  ///     version: ProductQueryVersion.v3,
+  ///     version: ProductQueryVersion.latestVersion,
   ///   );
   ///   ProductResultV3 product = await OpenFoodAPIClient.getProductV3(config);
   ///   print(product.product?.productName); // Coca Cola Zero
@@ -461,7 +461,7 @@ class OpenFoodAPIClient {
   ///           ProductField.BARCODE,
   ///           ProductField.STATES_TAGS,
   ///         ],
-  ///         version: ProductQueryVersion.v3,
+  ///         version: ProductQueryVersion.latestVersion,
   ///       );
   /// ```
   ///
@@ -1007,7 +1007,7 @@ class OpenFoodAPIClient {
   ///   print(status.successful);
   ///   print(status.userId);
   ///   print(status.userEmail);
-  ///   print(status.userName);
+  ///   print(status.userDetails.name);
   ///
   ///   if (status.successful) {
   ///     print('Logged in');
@@ -1227,8 +1227,6 @@ class OpenFoodAPIClient {
   static Future<OrderedNutrients> getOrderedNutrients({
     required OpenFoodFactsCountry country,
     required OpenFoodFactsLanguage language,
-    // TODO: deprecated from 2026-04-06; remove when old enough
-    @Deprecated('Not relevant anymore') bool excludeReadOnly = true,
     UriProductHelper uriHelper = uriHelperFoodProd,
   }) async => OrderedNutrients.fromJson(
     HttpHelper().jsonDecode(
