@@ -32,7 +32,7 @@ void main() {
       expect(product.brands, expectedBrands);
       expect(product.nutriscore, rawNutriscore);
       expect(product.novaGroup, expectedNovaGroup);
-      expect(product.ecoscoreGrade, isNull);
+      expect(product.environmentalScoreGrade, isNull);
       expect(product.productName, expectedName);
       expect(product.productNameInLanguages, isNotNull);
       expect(product.productNameInLanguages!.length, 1);
@@ -71,7 +71,7 @@ void main() {
       expect(product.brands, expectedBrands);
       expect(product.nutriscore, expectedNutriscore);
       expect(product.novaGroup, isNull);
-      expect(product.ecoscoreGrade, isNull);
+      expect(product.environmentalScoreGrade, isNull);
       expect(product.productName, expectedName);
       expect(product.productNameInLanguages, isNotNull);
       expect(product.productNameInLanguages!.length, 1);
@@ -136,7 +136,7 @@ void main() {
 
       final product = TsvHelper().extractTSVLine(line);
 
-      expect(product.ecoscoreGrade, rawEcoscoreGrade);
+      expect(product.environmentalScoreGrade, rawEcoscoreGrade);
       expect(product.nutriscore, expectedNutriscore);
       expect(product.novaGroup, expectedNovaGroup);
     });
@@ -251,7 +251,7 @@ void main() {
       expect(product.brands, isNull);
       expect(product.nutriscore, isNull);
       expect(product.novaGroup, isNull);
-      expect(product.ecoscoreGrade, isNull);
+      expect(product.environmentalScoreGrade, isNull);
     });
 
     test('parses name with no main entry: productName null, languages set', () {
@@ -306,7 +306,7 @@ void main() {
       final product = TsvHelper().extractTSVLine(line);
 
       expect(product.nutriscore, 'not-applicable');
-      expect(product.ecoscoreGrade, 'unknown');
+      expect(product.environmentalScoreGrade, 'unknown');
       expect(product.novaGroup, 3);
     });
   });

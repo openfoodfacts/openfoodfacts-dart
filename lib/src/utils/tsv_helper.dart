@@ -34,7 +34,7 @@ class TsvHelper {
     final brands = _cleanValue(columns[3]);
     final nutriscore = _cleanValue(columns[4]);
     final novaGroup = columns[5].isEmpty ? null : int.tryParse(columns[5]);
-    final ecoscoreGrade = _cleanValue(columns[6]);
+    final environmentalScoreGrade = _cleanValue(columns[6]);
 
     final product = Product(
       barcode: barcode,
@@ -44,7 +44,7 @@ class TsvHelper {
       brands: brands,
       nutriscore: nutriscore,
     );
-    product.ecoscoreGrade = ecoscoreGrade;
+    product.environmentalScoreGrade = environmentalScoreGrade;
     product.novaGroup = novaGroup;
 
     return product;
