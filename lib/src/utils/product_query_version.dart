@@ -32,15 +32,6 @@ class ProductQueryVersion extends ApiVersion {
 
   static const ProductQueryVersion latestVersion = v3_5;
 
-  // TODO: deprecated from 2026-07-27; remove when old enough
-  @Deprecated('Source of confusion. Use getApiPath instead.')
-  String getPath(String barcode) =>
-      getApiPath('product/${Uri.encodeComponent(barcode)}/');
-
-  // TODO: deprecated from 2026-07-09; remove when old enough
-  @Deprecated('Minimum version is now 3')
-  bool matchesV3() => true;
-
   /// Useful for testing new API versions.
   @visibleForTesting
   static const ProductQueryVersion testVersion = latestVersion;

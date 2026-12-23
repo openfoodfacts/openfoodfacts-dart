@@ -837,9 +837,6 @@ void main() {
       final product = PriceProduct.fromJson(legacyJson);
 
       expect(product.productQuantity, productQuantity);
-
-      // ignore: deprecated_member_use_from_same_package
-      expect(product.quantity, productQuantity);
     });
 
     test('get existing product by ID', () async {
