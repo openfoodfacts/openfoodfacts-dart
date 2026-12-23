@@ -9,8 +9,9 @@ class TooManyRequestsException implements Exception {
       '<!DOCTYPE html><html><head><meta name="robots" content="noindex"></head><body><h1>TOO MANY REQUESTS</h1>';
 
   static void check(Response response) {
-    if (response.body.startsWith(_tooManyRequestsError)) {
-      throw TooManyRequestsException();
+    if (response.statusCode == 429 ||
+        response.body.startsWith(_tooManyRequestsError)) {
+      throw const TooManyRequestsException();
     }
   }
 
