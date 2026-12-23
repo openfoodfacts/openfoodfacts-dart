@@ -1,0 +1,5 @@
+# Dart test configuration: https://github.com/dart-lang/test/blob/master/pkgs/test/doc/configuration.md
+tags:
+  live:
+    # Integration tests that make live network requests to Open Food Facts,
+    # Open Prices, Robotoff, or Folksonomy servers.

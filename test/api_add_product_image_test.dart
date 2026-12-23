@@ -1,3 +1,6 @@
+@Tags(['live'])
+library;
+
 import 'dart:math' as math;
 
 import 'package:openfoodfacts/openfoodfacts.dart';

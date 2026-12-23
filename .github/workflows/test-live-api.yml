@@ -1,0 +1,39 @@
+name: Run live API tests
+
+on:
+  schedule:
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: test-live-api-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-live-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1.8.1
+        with:
+          sdk: 3.13.7
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.PUB_CACHE || '~/.pub-cache' }}
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Run live API tests
+        run: dart test --tags live test/

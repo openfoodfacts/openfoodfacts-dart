@@ -1,3 +1,6 @@
+@Tags(['live'])
+library;
+
 import 'dart:async';
 
 import 'package:openfoodfacts/openfoodfacts.dart';
