@@ -1,3 +1,6 @@
+@Tags(['live'])
+library;
+
 import 'package:http/http.dart' as http;
 
 import 'package:openfoodfacts/openfoodfacts.dart';
