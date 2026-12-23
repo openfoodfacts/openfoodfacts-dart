@@ -52,7 +52,7 @@ class OpenFoodSearchAPIClient {
       queryParameters: <String, dynamic>{
         'q': query,
         'taxonomy_names': taxonomyTags.join(','),
-        'lang': language.offTag,
+        'langs': language.offTag,
         'size': size.toString(),
         'fuzziness': fuzziness.offTag,
       },
