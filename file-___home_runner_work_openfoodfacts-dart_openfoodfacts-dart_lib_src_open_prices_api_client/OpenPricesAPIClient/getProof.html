@@ -78,27 +78,13 @@
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
   required String bearerToken,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;proofs&#47;$proofId&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-    bearerToken: bearerToken,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;Proof&gt;.value(Proof.fromJson(decodedResponse));
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;Proof&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;Proof&gt;(
+  &#39;proofs&#47;$proofId&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  bearerToken: bearerToken,
+  parser: Proof.fromJson,
+);</code></pre>
 </section>
 
 

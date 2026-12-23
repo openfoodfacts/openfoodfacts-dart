@@ -76,22 +76,12 @@ cf. <a href="https://prices.openfoodfacts.org/api/docs#/default/status_endpoint_
   <pre class="language-dart"><code class="language-dart">static Future&lt;MaybeError&lt;String&gt;&gt; getStatus({
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
-}) async {
-  final Uri uri = getApiUri(&#39;status&#39;, uriHelper: uriHelper, version: version);
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;String&gt;.value(decodedResponse[&#39;status&#39;]!);
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;String&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;String&gt;(
+  &#39;status&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  parser: (Map&lt;String, dynamic&gt; json) =&gt; json[&#39;status&#39;]!,
+);</code></pre>
 </section>
 
 

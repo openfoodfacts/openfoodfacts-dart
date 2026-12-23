@@ -76,27 +76,13 @@
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
   required String bearerToken,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;session&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-    bearerToken: bearerToken,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final Map&lt;String, dynamic&gt; json = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;Session&gt;.value(Session.fromJson(json));
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;Session&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;Session&gt;(
+  &#39;session&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  bearerToken: bearerToken,
+  parser: Session.fromJson,
+);</code></pre>
 </section>
 
 

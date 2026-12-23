@@ -75,30 +75,14 @@
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
   String? bearerToken,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;prices&#39;,
-    queryParameters: parameters.getQueryParameters(),
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-    bearerToken: bearerToken,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;GetPricesResult&gt;.value(
-        GetPricesResult.fromJson(decodedResponse),
-      );
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;GetPricesResult&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;GetPricesResult&gt;(
+  &#39;prices&#39;,
+  queryParameters: parameters.getQueryParameters(),
+  uriHelper: uriHelper,
+  version: version,
+  bearerToken: bearerToken,
+  parser: GetPricesResult.fromJson,
+);</code></pre>
 </section>
 
 

@@ -75,26 +75,12 @@
   required LocationOSMType locationOSMType,
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;locations&#47;osm&#47;${Uri.encodeComponent(locationOSMType.offTag)}&#47;$locationOSMId&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;Location&gt;.value(Location.fromJson(decodedResponse));
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;Location&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;Location&gt;(
+  &#39;locations&#47;osm&#47;${Uri.encodeComponent(locationOSMType.offTag)}&#47;$locationOSMId&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  parser: Location.fromJson,
+);</code></pre>
 </section>
 
 

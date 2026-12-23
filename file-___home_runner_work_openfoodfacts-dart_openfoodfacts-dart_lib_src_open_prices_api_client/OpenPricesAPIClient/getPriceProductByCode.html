@@ -73,28 +73,12 @@
   String productCode, {
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;products&#47;code&#47;${Uri.encodeComponent(productCode)}&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;PriceProduct&gt;.value(
-        PriceProduct.fromJson(decodedResponse),
-      );
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;PriceProduct&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;PriceProduct&gt;(
+  &#39;products&#47;code&#47;${Uri.encodeComponent(productCode)}&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  parser: PriceProduct.fromJson,
+);</code></pre>
 </section>
 
 

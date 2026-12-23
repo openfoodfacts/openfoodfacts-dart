@@ -79,29 +79,13 @@
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
   String? bearerToken,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;receipt-items&#47;$receiptItemId&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-    bearerToken: bearerToken,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;ReceiptItem&gt;.value(
-        ReceiptItem.fromJson(decodedResponse),
-      );
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;ReceiptItem&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;ReceiptItem&gt;(
+  &#39;receipt-items&#47;$receiptItemId&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  bearerToken: bearerToken,
+  parser: ReceiptItem.fromJson,
+);</code></pre>
 </section>
 
 

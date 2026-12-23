@@ -73,29 +73,14 @@
   GetChallengesParameters parameters, {
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;challenges&#39;,
-    queryParameters: parameters.getQueryParameters(),
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;GetChallengesResult&gt;.value(
-        GetChallengesResult.fromJson(decodedResponse),
-      );
-    } catch (e) {
-      return MaybeError&lt;GetChallengesResult&gt;.unreadableResponse(response);
-    }
-  }
-  return MaybeError&lt;GetChallengesResult&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;GetChallengesResult&gt;(
+  &#39;challenges&#39;,
+  queryParameters: parameters.getQueryParameters(),
+  uriHelper: uriHelper,
+  version: version,
+  parser: GetChallengesResult.fromJson,
+  unreadableResponseOnDecodeError: true,
+);</code></pre>
 </section>
 
 

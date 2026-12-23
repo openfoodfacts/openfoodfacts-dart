@@ -76,26 +76,12 @@
   int priceId, {
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;prices&#47;$priceId&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;Price&gt;.value(Price.fromJson(decodedResponse));
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;Price&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;Price&gt;(
+  &#39;prices&#47;$priceId&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  parser: Price.fromJson,
+);</code></pre>
 </section>
 
 

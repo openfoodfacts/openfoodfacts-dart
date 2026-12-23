@@ -79,27 +79,13 @@
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
   String? bearerToken,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;price-tags&#47;$priceTagId&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doGetRequest(
-    uri,
-    uriHelper: uriHelper,
-    bearerToken: bearerToken,
-  );
-  if (response.statusCode == 200) {
-    try {
-      final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-      return MaybeError&lt;PriceTag&gt;.value(PriceTag.fromJson(decodedResponse));
-    } catch (e) {
-      &#47;&#47;
-    }
-  }
-  return MaybeError&lt;PriceTag&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _get&lt;PriceTag&gt;(
+  &#39;price-tags&#47;$priceTagId&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  bearerToken: bearerToken,
+  parser: PriceTag.fromJson,
+);</code></pre>
 </section>
 
 

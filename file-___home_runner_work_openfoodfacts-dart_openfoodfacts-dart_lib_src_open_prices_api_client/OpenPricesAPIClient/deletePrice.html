@@ -80,22 +80,12 @@ Returns true if successful.</p>
   UriProductHelper uriHelper = uriHelperFoodProd,
   ApiVersion version = defaultVersion,
   required String bearerToken,
-}) async {
-  final Uri uri = getApiUri(
-    &#39;prices&#47;$priceId&#39;,
-    uriHelper: uriHelper,
-    version: version,
-  );
-  final Response response = await HttpHelper().doDeleteRequest(
-    uri,
-    uriHelper: uriHelper,
-    bearerToken: bearerToken,
-  );
-  if (response.statusCode == 204) {
-    return MaybeError&lt;bool&gt;.value(true);
-  }
-  return MaybeError&lt;bool&gt;.responseError(response);
-}</code></pre>
+}) =&gt; _delete(
+  &#39;prices&#47;$priceId&#39;,
+  uriHelper: uriHelper,
+  version: version,
+  bearerToken: bearerToken,
+);</code></pre>
 </section>
 
 
