@@ -2,36 +2,37 @@ import '../model/off_tagged.dart';
 
 /// Taxonomy Name for Elastic Search API.
 ///
-/// cf. https://github.com/openfoodfacts/search-a-licious/blob/main/data/config/openfoodfacts.yml
+/// The [offTag]s are the taxonomy names (mostly plural) of
+/// https://github.com/openfoodfacts/search-a-licious/blob/main/data/config/openfoodfacts.yml
 enum TaxonomyName implements OffTagged {
-  category(offTag: 'category'),
-  label(offTag: 'label'),
-  additive(offTag: 'additive'),
-  allergen(offTag: 'allergen'),
-  aminoAcid(offTag: 'amino_acid'),
-  country(offTag: 'country'),
+  category(offTag: 'categories'),
+  label(offTag: 'labels'),
+  additive(offTag: 'additives'),
+  allergen(offTag: 'allergens'),
+  aminoAcid(offTag: 'amino_acids'),
+  country(offTag: 'countries'),
   dataQuality(offTag: 'data_quality'),
-  foodGroup(offTag: 'food_group'),
-  improvement(offTag: 'improvement'),
-  ingredient(offTag: 'ingredient'),
+  foodGroup(offTag: 'food_groups'),
+  improvement(offTag: 'improvements'),
+  ingredient(offTag: 'ingredients'),
   ingredientAnalysis(offTag: 'ingredients_analysis'),
   ingredientProcessing(offTag: 'ingredients_processing'),
-  language(offTag: 'language'),
-  mineral(offTag: 'mineral'),
+  language(offTag: 'languages'),
+  mineral(offTag: 'minerals'),
   misc(offTag: 'misc'),
-  novaGroup(offTag: 'nova_group'),
-  nucleotide(offTag: 'nucleotide'),
-  nutrient(offTag: 'nutrient'),
-  origin(offTag: 'origin'),
-  otherNutritionalSubstance(offTag: 'other_nutritional_substance'),
-  packagingMaterial(offTag: 'packaging_material'),
+  novaGroup(offTag: 'nova_groups'),
+  nucleotide(offTag: 'nucleotides'),
+  nutrient(offTag: 'nutrients'),
+  origin(offTag: 'origins'),
+  otherNutritionalSubstance(offTag: 'other_nutritional_substances'),
+  packagingMaterial(offTag: 'packaging_materials'),
   packagingRecycling(offTag: 'packaging_recycling'),
-  packagingShape(offTag: 'packaging_shape'),
+  packagingShape(offTag: 'packaging_shapes'),
   periodsAfterOpening(offTag: 'periods_after_opening'),
   preservation(offTag: 'preservation'),
-  state(offTag: 'state'),
-  vitamin(offTag: 'vitamin'),
-  brand(offTag: 'brand');
+  state(offTag: 'states'),
+  vitamin(offTag: 'vitamins'),
+  brand(offTag: 'brands');
 
   const TaxonomyName({required this.offTag});
 
