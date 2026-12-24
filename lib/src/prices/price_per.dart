@@ -10,7 +10,10 @@ enum PricePer implements OffTagged {
   unit(offTag: 'UNIT'),
 
   @JsonValue('KILOGRAM')
-  kilogram(offTag: 'KILOGRAM');
+  kilogram(offTag: 'KILOGRAM'),
+
+  @JsonValue('LITER')
+  liter(offTag: 'LITER');
 
   const PricePer({required this.offTag});
 
