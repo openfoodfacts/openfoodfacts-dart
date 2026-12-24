@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'uri_reader_stub.dart'
     if (dart.library.io) 'uri_reader_io.dart'
-    if (dart.library.js) 'uri_reader_js.dart';
+    if (dart.library.js_interop) 'uri_reader_js.dart';
 
 /// Abstract reader of URI data, declined in "not web" and "web" versions
 abstract class UriReader {

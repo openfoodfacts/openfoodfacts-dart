@@ -86,304 +86,213 @@ class OpenPricesAPIClient {
     uriHelper: uriHelper,
   );
 
-  static Future<MaybeError<PriceUser>> getUser(
-    String username, {
-    UriProductHelper uriHelper = uriHelperFoodProd,
-    ApiVersion version = defaultVersion,
+  static Future<MaybeError<T>> _get<T>(
+    String subpath, {
+    Map<String, dynamic>? queryParameters,
+    required UriProductHelper uriHelper,
+    required ApiVersion version,
+    String? bearerToken,
+    required T Function(Map<String, dynamic> json) parser,
+    bool unreadableResponseOnDecodeError = false,
   }) async {
     final Uri uri = getApiUri(
-      'users/${Uri.encodeComponent(username)}',
+      subpath,
+      queryParameters: queryParameters,
       uriHelper: uriHelper,
       version: version,
     );
     final Response response = await HttpHelper().doGetRequest(
       uri,
       uriHelper: uriHelper,
+      bearerToken: bearerToken,
     );
-    try {
-      if (response.statusCode == 200) {
+    if (response.statusCode == 200) {
+      try {
         final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<PriceUser>.value(PriceUser.fromJson(decodedResponse));
+        return MaybeError<T>.value(parser(decodedResponse));
+      } catch (e) {
+        if (unreadableResponseOnDecodeError) {
+          return MaybeError<T>.unreadableResponse(response);
+        }
       }
-    } catch (e) {
-      //
     }
-    return MaybeError<PriceUser>.responseError(response);
+    return MaybeError<T>.responseError(response);
   }
+
+  static Future<MaybeError<bool>> _delete(
+    String subpath, {
+    required UriProductHelper uriHelper,
+    required ApiVersion version,
+    required String bearerToken,
+  }) async {
+    final Uri uri = getApiUri(subpath, uriHelper: uriHelper, version: version);
+    final Response response = await HttpHelper().doDeleteRequest(
+      uri,
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+    );
+    if (response.statusCode == 204) {
+      return const MaybeError<bool>.value(true);
+    }
+    return MaybeError<bool>.responseError(response);
+  }
+
+  static Future<MaybeError<bool>> _patch(
+    String subpath, {
+    required Map<String, dynamic> body,
+    required UriProductHelper uriHelper,
+    required ApiVersion version,
+    required String bearerToken,
+  }) async {
+    final Uri uri = getApiUri(subpath, uriHelper: uriHelper, version: version);
+    final Response response = await HttpHelper().doPatchRequest(
+      uri,
+      body,
+      null,
+      uriHelper: uriHelper,
+      bearerToken: bearerToken,
+      addUserAgentParameters: false,
+    );
+    if (response.statusCode == 200) {
+      return const MaybeError<bool>.value(true);
+    }
+    return MaybeError<bool>.responseError(response);
+  }
+
+  static Future<MaybeError<PriceUser>> getUser(
+    String username, {
+    UriProductHelper uriHelper = uriHelperFoodProd,
+    ApiVersion version = defaultVersion,
+  }) => _get<PriceUser>(
+    'users/${Uri.encodeComponent(username)}',
+    uriHelper: uriHelper,
+    version: version,
+    parser: PriceUser.fromJson,
+  );
 
   static Future<MaybeError<GetPricesResult>> getPrices(
     GetPricesParameters parameters, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'prices',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetPricesResult>.value(
-          GetPricesResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<GetPricesResult>.responseError(response);
-  }
+  }) => _get<GetPricesResult>(
+    'prices',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: GetPricesResult.fromJson,
+  );
 
   /// Gets a price.
   static Future<MaybeError<Price>> getPrice(
     int priceId, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri(
-      'prices/$priceId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<Price>.value(Price.fromJson(decodedResponse));
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<Price>.responseError(response);
-  }
+  }) => _get<Price>(
+    'prices/$priceId',
+    uriHelper: uriHelper,
+    version: version,
+    parser: Price.fromJson,
+  );
 
   static Future<MaybeError<Location>> getOSMLocation({
     required int locationOSMId,
     required LocationOSMType locationOSMType,
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri(
-      'locations/osm/${Uri.encodeComponent(locationOSMType.offTag)}/$locationOSMId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<Location>.value(Location.fromJson(decodedResponse));
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<Location>.responseError(response);
-  }
+  }) => _get<Location>(
+    'locations/osm/${Uri.encodeComponent(locationOSMType.offTag)}/$locationOSMId',
+    uriHelper: uriHelper,
+    version: version,
+    parser: Location.fromJson,
+  );
 
   static Future<MaybeError<GetLocationsResult>> getLocations(
     GetLocationsParameters parameters, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'locations',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetLocationsResult>.value(
-          GetLocationsResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<GetLocationsResult>.responseError(response);
-  }
+  }) => _get<GetLocationsResult>(
+    'locations',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: GetLocationsResult.fromJson,
+  );
 
   static Future<MaybeError<Location>> getLocation(
     int locationId, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri(
-      'locations/$locationId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<Location>.value(Location.fromJson(decodedResponse));
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<Location>.responseError(response);
-  }
+  }) => _get<Location>(
+    'locations/$locationId',
+    uriHelper: uriHelper,
+    version: version,
+    parser: Location.fromJson,
+  );
 
   static Future<MaybeError<GetChallengesResult>> getChallenges(
     GetChallengesParameters parameters, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri(
-      'challenges',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetChallengesResult>.value(
-          GetChallengesResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        return MaybeError<GetChallengesResult>.unreadableResponse(response);
-      }
-    }
-    return MaybeError<GetChallengesResult>.responseError(response);
-  }
+  }) => _get<GetChallengesResult>(
+    'challenges',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    parser: GetChallengesResult.fromJson,
+    unreadableResponseOnDecodeError: true,
+  );
 
   static Future<MaybeError<Challenge>> getChallenge(
     int challengeId, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri(
-      'challenges/$challengeId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<Challenge>.value(Challenge.fromJson(decodedResponse));
-      } catch (e) {
-        return MaybeError<Challenge>.unreadableResponse(response);
-      }
-    }
-    return MaybeError<Challenge>.responseError(response);
-  }
+  }) => _get<Challenge>(
+    'challenges/$challengeId',
+    uriHelper: uriHelper,
+    version: version,
+    parser: Challenge.fromJson,
+    unreadableResponseOnDecodeError: true,
+  );
 
   static Future<MaybeError<GetPriceProductsResult>> getPriceProducts(
     GetPriceProductsParameters parameters, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'products',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetPriceProductsResult>.value(
-          GetPriceProductsResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<GetPriceProductsResult>.responseError(response);
-  }
+  }) => _get<GetPriceProductsResult>(
+    'products',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: GetPriceProductsResult.fromJson,
+  );
 
   static Future<MaybeError<PriceProduct>> getPriceProductById(
     int productId, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri(
-      'products/$productId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<PriceProduct>.value(
-          PriceProduct.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<PriceProduct>.responseError(response);
-  }
+  }) => _get<PriceProduct>(
+    'products/$productId',
+    uriHelper: uriHelper,
+    version: version,
+    parser: PriceProduct.fromJson,
+  );
 
   static Future<MaybeError<PriceProduct>> getPriceProductByCode(
     String productCode, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri(
-      'products/code/${Uri.encodeComponent(productCode)}',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<PriceProduct>.value(
-          PriceProduct.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<PriceProduct>.responseError(response);
-  }
+  }) => _get<PriceProduct>(
+    'products/code/${Uri.encodeComponent(productCode)}',
+    uriHelper: uriHelper,
+    version: version,
+    parser: PriceProduct.fromJson,
+  );
 
   /// Returns the status of the server.
   ///
@@ -392,22 +301,12 @@ class OpenPricesAPIClient {
   static Future<MaybeError<String>> getStatus({
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri('status', uriHelper: uriHelper, version: version);
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<String>.value(decodedResponse['status']!);
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<String>.responseError(response);
-  }
+  }) => _get<String>(
+    'status',
+    uriHelper: uriHelper,
+    version: version,
+    parser: (Map<String, dynamic> json) => json['status']!,
+  );
 
   /// Authentication: provide username/password and get a bearer token in return.
   ///
@@ -449,27 +348,13 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'session',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final Map<String, dynamic> json = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<Session>.value(Session.fromJson(json));
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<Session>.responseError(response);
-  }
+  }) => _get<Session>(
+    'session',
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: Session.fromJson,
+  );
 
   /// Deletes a user session.
   ///
@@ -478,22 +363,12 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'session',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doDeleteRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 204) {
-      return MaybeError<bool>.value(true);
-    }
-    return MaybeError<bool>.responseError(response);
-  }
+  }) => _delete(
+    'session',
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+  );
 
   /// Adds a price. Returns an error, or either the added price or null.
   ///
@@ -560,25 +435,13 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'prices/$priceId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doPatchRequest(
-      uri,
-      parameters.toJson(),
-      null,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-      addUserAgentParameters: false,
-    );
-    if (response.statusCode == 200) {
-      return MaybeError<bool>.value(true);
-    }
-    return MaybeError<bool>.responseError(response);
-  }
+  }) => _patch(
+    'prices/$priceId',
+    body: parameters.toJson(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+  );
 
   /// Deletes a price.
   /// A user can delete only owned prices.
@@ -588,22 +451,12 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'prices/$priceId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doDeleteRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 204) {
-      return MaybeError<bool>.value(true);
-    }
-    return MaybeError<bool>.responseError(response);
-  }
+  }) => _delete(
+    'prices/$priceId',
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+  );
 
   /// Get user proofs.
   static Future<MaybeError<GetProofsResult>> getProofs(
@@ -611,30 +464,14 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'proofs',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetProofsResult>.value(
-          GetProofsResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<GetProofsResult>.responseError(response);
-  }
+  }) => _get<GetProofsResult>(
+    'proofs',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: GetProofsResult.fromJson,
+  );
 
   /// Uploads a proof.
   ///
@@ -701,27 +538,13 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'proofs/$proofId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<Proof>.value(Proof.fromJson(decodedResponse));
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<Proof>.responseError(response);
-  }
+  }) => _get<Proof>(
+    'proofs/$proofId',
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: Proof.fromJson,
+  );
 
   /// Updates a proof.
   ///
@@ -733,25 +556,13 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'proofs/$proofId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doPatchRequest(
-      uri,
-      parameters.toJson(),
-      null,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-      addUserAgentParameters: false,
-    );
-    if (response.statusCode == 200) {
-      return MaybeError<bool>.value(true);
-    }
-    return MaybeError<bool>.responseError(response);
-  }
+  }) => _patch(
+    'proofs/$proofId',
+    body: parameters.toJson(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+  );
 
   /// Deletes a proof.
   ///
@@ -764,75 +575,37 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     required String bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'proofs/$proofId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doDeleteRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 204) {
-      return MaybeError<bool>.value(true);
-    }
-    return MaybeError<bool>.responseError(response);
-  }
+  }) => _delete(
+    'proofs/$proofId',
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+  );
 
   static Future<MaybeError<GetUsersResult>> getUsers(
     GetUsersParameters parameters, {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'users',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetUsersResult>.value(
-          GetUsersResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<GetUsersResult>.responseError(response);
-  }
+  }) => _get<GetUsersResult>(
+    'users',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: GetUsersResult.fromJson,
+  );
 
   /// Returns the total stats.
   static Future<MaybeError<PriceTotalStats>> getStats({
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
-  }) async {
-    final Uri uri = getApiUri('stats', uriHelper: uriHelper, version: version);
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<PriceTotalStats>.value(
-          PriceTotalStats.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<PriceTotalStats>.responseError(response);
-  }
+  }) => _get<PriceTotalStats>(
+    'stats',
+    uriHelper: uriHelper,
+    version: version,
+    parser: PriceTotalStats.fromJson,
+  );
 
   /// Gets price tags according to the query parameters.
   ///
@@ -842,30 +615,14 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'price-tags',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetPriceTagsResult>.value(
-          GetPriceTagsResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<GetPriceTagsResult>.responseError(response);
-  }
+  }) => _get<GetPriceTagsResult>(
+    'price-tags',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: GetPriceTagsResult.fromJson,
+  );
 
   /// Gets a price tag.
   ///
@@ -875,27 +632,13 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'price-tags/$priceTagId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<PriceTag>.value(PriceTag.fromJson(decodedResponse));
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<PriceTag>.responseError(response);
-  }
+  }) => _get<PriceTag>(
+    'price-tags/$priceTagId',
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: PriceTag.fromJson,
+  );
 
   /// Creates a price tag. Returns an error, or either the created price tag or
   /// null.
@@ -1007,30 +750,14 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'receipt-items',
-      queryParameters: parameters.getQueryParameters(),
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<GetReceiptItemsResult>.value(
-          GetReceiptItemsResult.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<GetReceiptItemsResult>.responseError(response);
-  }
+  }) => _get<GetReceiptItemsResult>(
+    'receipt-items',
+    queryParameters: parameters.getQueryParameters(),
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: GetReceiptItemsResult.fromJson,
+  );
 
   /// Gets a receipt item.
   ///
@@ -1040,29 +767,13 @@ class OpenPricesAPIClient {
     UriProductHelper uriHelper = uriHelperFoodProd,
     ApiVersion version = defaultVersion,
     String? bearerToken,
-  }) async {
-    final Uri uri = getApiUri(
-      'receipt-items/$receiptItemId',
-      uriHelper: uriHelper,
-      version: version,
-    );
-    final Response response = await HttpHelper().doGetRequest(
-      uri,
-      uriHelper: uriHelper,
-      bearerToken: bearerToken,
-    );
-    if (response.statusCode == 200) {
-      try {
-        final dynamic decodedResponse = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<ReceiptItem>.value(
-          ReceiptItem.fromJson(decodedResponse),
-        );
-      } catch (e) {
-        //
-      }
-    }
-    return MaybeError<ReceiptItem>.responseError(response);
-  }
+  }) => _get<ReceiptItem>(
+    'receipt-items/$receiptItemId',
+    uriHelper: uriHelper,
+    version: version,
+    bearerToken: bearerToken,
+    parser: ReceiptItem.fromJson,
+  );
 
   /// Creates a receipt item. Returns an error, or either the created receipt
   /// item or null.
