@@ -71,19 +71,38 @@ class OpenFoodSearchAPIClient {
     );
   }
 
+  static const Map<String, String> _productFieldToIndexField = <String, String>{
+    'nutrition_grade_fr': 'nutriscore_grade',
+    'countries_tags': 'countries',
+    'brands_tags': 'brands',
+    'allergens_tags': 'allergens',
+    'categories_tags': 'categories',
+    'labels_tags': 'labels',
+  };
+
+  static String _escapeLuceneValue(String value) =>
+      value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+
   /// Searches products on the Search-a-licious GET `/search` endpoint.
   ///
   /// Throws if [query] is blank (including empty [countriesTags]) and [sortBy]
   /// is null.
   ///
   /// When [fields] is omitted or empty, the full hit document is returned.
+  /// [fields] accepts `Product.fromJson` field names and translates
+  /// `nutrition_grade_fr` → `nutriscore_grade`, `countries_tags` → `countries`,
+  /// `brands_tags` → `brands`, `allergens_tags` → `allergens`,
+  /// `categories_tags` → `categories`, and `labels_tags` → `labels`; unknown
+  /// names pass through unchanged.
   ///
   /// [facets] expects Search-a-licious index field names (for example
   /// `'brands'` and `'categories'`, not `'brands_tags'` or `'categories_tags'`).
   ///
   /// When [countriesTags] is provided, each tag is quoted as `countries:"tag"`
-  /// so colons are not parsed as Lucene field separators. Multiple countries
-  /// are combined with `OR` inside parentheses.
+  /// with backslashes and quotes escaped so colons are not parsed as Lucene
+  /// field separators. Multiple countries are combined with `OR` inside
+  /// parentheses, and a non-empty [query] is wrapped in parentheses only when
+  /// country clauses are present.
   ///
   /// [indexId] is kept as a raw string because only the `'off'` index exists on
   /// the public service and any other value returns HTTP 422.
@@ -94,7 +113,10 @@ class OpenFoodSearchAPIClient {
   /// Search-a-licious sends incompatible shapes; tag lists are mapped to
   /// `countriesTags`, `categoriesTags`, `labelsTags`, `statesTags`, and
   /// `tracesTags`, and images remain available via `image_front_url` and
-  /// `image_front_small_url`.
+  /// `image_front_small_url`. `attribute_groups` is never returned even when
+  /// requested, so `Product.attributeGroups` is always null and
+  /// `MatchedProductV2` scores that depend on it cannot be computed from these
+  /// hits (an endpoint limitation the client cannot work around).
   static Future<SearchaliciousResult> search({
     String? query,
     List<OpenFoodFactsLanguage>? languages,
@@ -114,10 +136,15 @@ class OpenFoodSearchAPIClient {
     final List<String> countryClauses = <String>[
       if (countriesTags != null)
         for (final String tag in countriesTags)
-          if (tag.trim().isNotEmpty) 'countries:"${tag.trim()}"',
+          if (tag.trim().isNotEmpty)
+            'countries:"${_escapeLuceneValue(tag.trim())}"',
     ];
+    String? queryClause;
+    if (trimmedQuery.isNotEmpty) {
+      queryClause = countryClauses.isEmpty ? trimmedQuery : '($trimmedQuery)';
+    }
     final List<String> queryParts = <String>[
-      if (trimmedQuery.isNotEmpty) trimmedQuery,
+      ?queryClause,
       if (countryClauses.length == 1)
         countryClauses.single
       else if (countryClauses.length > 1)
@@ -136,10 +163,15 @@ class OpenFoodSearchAPIClient {
       'page': page.toString(),
       'page_size': pageSize.toString(),
       if (fields != null && fields.isNotEmpty)
-        'fields': convertFieldsToStrings(
-          fields,
-          languages ?? const <OpenFoodFactsLanguage>[],
-        ).join(','),
+        'fields':
+            convertFieldsToStrings(
+                  fields,
+                  languages ?? const <OpenFoodFactsLanguage>[],
+                )
+                .map(
+                  (String field) => _productFieldToIndexField[field] ?? field,
+                )
+                .join(','),
       if (trimmedSortBy != null && trimmedSortBy.isNotEmpty)
         'sort_by': trimmedSortBy,
       if (facets != null && facets.isNotEmpty) 'facets': facets.join(','),

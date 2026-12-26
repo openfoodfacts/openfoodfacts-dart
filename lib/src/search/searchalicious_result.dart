@@ -18,7 +18,10 @@ class SearchaliciousResult extends JsonObject {
   /// because the index returns incompatible shapes. Tag lists are exposed via
   /// `countriesTags`, `categoriesTags`, `labelsTags`, `statesTags`, and
   /// `tracesTags`, and images remain available through `image_front_url` and
-  /// `image_front_small_url`.
+  /// `image_front_small_url`. `attribute_groups` is never returned even when
+  /// requested, so `Product.attributeGroups` is always null and
+  /// `MatchedProductV2` scores that depend on it cannot be computed from these
+  /// hits (an endpoint limitation the client cannot work around).
   @JsonKey(fromJson: _hitsFromJson)
   final List<Product>? hits;
 

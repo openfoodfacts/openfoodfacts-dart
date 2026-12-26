@@ -63,7 +63,7 @@ void main() {
       expect(capturedUri.queryParameters.containsKey('app_name'), isFalse);
       expect(
         capturedUri.queryParameters['q'],
-        equals('nutella countries:"en:france"'),
+        equals('(nutella) countries:"en:france"'),
       );
       expect(capturedUri.queryParameters['langs'], equals('fr,en'));
       expect(capturedUri.queryParameters['page'], equals('2'));
@@ -103,7 +103,7 @@ void main() {
 
       expect(
         capturedUri.queryParameters['q'],
-        equals('nutella (countries:"en:france" OR countries:"en:belgium")'),
+        equals('(nutella) (countries:"en:france" OR countries:"en:belgium")'),
       );
     });
 
@@ -182,6 +182,135 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('translates Product fields to index field names', () async {
+      late Uri capturedUri;
+      final MockClient mockClient = MockClient((http.Request request) async {
+        capturedUri = request.url;
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
+          200,
+        );
+      });
+
+      await http.runWithClient(
+        () => OpenFoodSearchAPIClient.search(
+          query: 'nutella',
+          fields: <ProductField>[
+            ProductField.NUTRISCORE,
+            ProductField.COUNTRIES_TAGS,
+            ProductField.BRANDS_TAGS,
+            ProductField.ALLERGENS,
+            ProductField.CATEGORIES_TAGS,
+            ProductField.LABELS_TAGS,
+            ProductField.BARCODE,
+          ],
+        ),
+        () => mockClient,
+      );
+
+      expect(
+        capturedUri.queryParameters['fields'],
+        equals(
+          'nutriscore_grade,countries,brands,allergens,categories,labels,code',
+        ),
+      );
+    });
+
+    test('escapes backslashes and quotes in country tags', () async {
+      late Uri capturedUri;
+      final MockClient mockClient = MockClient((http.Request request) async {
+        capturedUri = request.url;
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
+          200,
+        );
+      });
+
+      await http.runWithClient(
+        () => OpenFoodSearchAPIClient.search(
+          query: 'nutella',
+          countriesTags: <String>[r'en:france"x', r'en:back\slash'],
+        ),
+        () => mockClient,
+      );
+
+      expect(
+        capturedUri.queryParameters['q'],
+        equals(
+          r'(nutella) (countries:"en:france\"x" OR countries:"en:back\\slash")',
+        ),
+      );
+    });
+
+    test('wraps OR query in parentheses when combined with country', () async {
+      late Uri capturedUri;
+      final MockClient mockClient = MockClient((http.Request request) async {
+        capturedUri = request.url;
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
+          200,
+        );
+      });
+
+      await http.runWithClient(
+        () => OpenFoodSearchAPIClient.search(
+          query: 'code:00000004 OR code:3017620422003',
+          countriesTags: <String>['en:france'],
+        ),
+        () => mockClient,
+      );
+
+      expect(
+        capturedUri.queryParameters['q'],
+        equals('(code:00000004 OR code:3017620422003) countries:"en:france"'),
+      );
+    });
+  });
+
+  group('$OpenFoodSearchAPIClient search live', () {
+    test('translates requested fields and returns populated Product', () async {
+      final SearchaliciousResult result = await OpenFoodSearchAPIClient.search(
+        query: 'code:3017620422003',
+        fields: <ProductField>[
+          ProductField.BARCODE,
+          ProductField.NUTRISCORE,
+          ProductField.COUNTRIES_TAGS,
+          ProductField.BRANDS_TAGS,
+        ],
+      );
+
+      expect(result.hits, isNotEmpty);
+      final Product product = result.hits!.single;
+      expect(product.barcode, equals('3017620422003'));
+      expect(product.nutriscore, isNotNull);
+      expect(product.countriesTags, isNotEmpty);
+      expect(product.brandsTags, isNotEmpty);
+    });
+
+    test('preserves OR precedence when combined with country filter', () async {
+      final SearchaliciousResult result = await OpenFoodSearchAPIClient.search(
+        query: 'code:00000004 OR code:3017620422003',
+        countriesTags: <String>['en:france'],
+      );
+
+      expect(result.count, equals(1));
+      expect(result.hits!.single.barcode, equals('3017620422003'));
+    });
+
+    test('filters nutella by France to a smaller non-empty count', () async {
+      final SearchaliciousResult unfiltered =
+          await OpenFoodSearchAPIClient.search(query: 'nutella', pageSize: 1);
+      final SearchaliciousResult filtered =
+          await OpenFoodSearchAPIClient.search(
+            query: 'nutella',
+            countriesTags: <String>['en:france'],
+            pageSize: 1,
+          );
+
+      expect(filtered.count, greaterThan(0));
+      expect(filtered.count, lessThan(unfiltered.count!));
     });
   });
 }
