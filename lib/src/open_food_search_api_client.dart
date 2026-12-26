@@ -9,7 +9,9 @@ import 'utils/language_helper.dart';
 import 'utils/open_food_api_configuration.dart';
 import 'search/autocomplete_search_result.dart';
 import 'search/fuzziness.dart';
+import 'search/searchalicious_result.dart';
 import 'search/taxonomy_name.dart';
+import 'utils/product_fields.dart';
 import 'utils/uri_helper.dart';
 
 /// Client calls of the Open Food Facts Elastic Search API.
@@ -64,6 +66,78 @@ class OpenFoodSearchAPIClient {
     );
     HttpStatusException.check(response);
     return AutocompleteSearchResult.fromJson(
+      HttpHelper().jsonDecode(utf8.decode(response.bodyBytes)),
+    );
+  }
+
+  /// Searches products on the Search-a-licious GET `/search` endpoint.
+  ///
+  /// Throws if [query] is blank (including empty [countriesTags]) and [sortBy]
+  /// is null.
+  ///
+  /// When [countriesTags] is provided, each tag is appended to `q` as
+  /// `countries_tags:"tag"`, quoted so colons are not parsed as Lucene field
+  /// separators.
+  ///
+  /// [indexId] is kept as a raw string because only the `'off'` index exists on
+  /// the public service and any other value returns HTTP 422.
+  static Future<SearchaliciousResult> search({
+    final String? query,
+    final List<OpenFoodFactsLanguage>? languages,
+    final int page = 1,
+    final int pageSize = 20,
+    final List<ProductField>? fields,
+    final String? sortBy,
+    final List<String>? facets,
+    final List<String>? countriesTags,
+    final bool boostPhrase = false,
+    final String? indexId,
+    final User? user,
+    final UriProductHelper uriHelper = uriHelperFoodProd,
+  }) async {
+    final String trimmedQuery = query?.trim() ?? '';
+    final String? trimmedSortBy = sortBy?.trim();
+    final List<String> queryParts = <String>[
+      if (trimmedQuery.isNotEmpty) trimmedQuery,
+      if (countriesTags != null)
+        for (final String tag in countriesTags)
+          if (tag.trim().isNotEmpty) 'countries_tags:"${tag.trim()}"',
+    ];
+    if (queryParts.isEmpty &&
+        (trimmedSortBy == null || trimmedSortBy.isEmpty)) {
+      throw Exception('Query cannot be empty when sortBy is null!');
+    }
+    final Map<String, dynamic> queryParameters = <String, dynamic>{
+      if (queryParts.isNotEmpty) 'q': queryParts.join(' '),
+      if (languages != null && languages.isNotEmpty)
+        'langs': languages
+            .map((final OpenFoodFactsLanguage language) => language.offTag)
+            .join(','),
+      'page': page.toString(),
+      'page_size': pageSize.toString(),
+      if (fields != null && fields.isNotEmpty)
+        'fields': convertFieldsToStrings(
+          fields,
+          languages ?? const <OpenFoodFactsLanguage>[],
+        ).join(','),
+      if (trimmedSortBy != null && trimmedSortBy.isNotEmpty)
+        'sort_by': trimmedSortBy,
+      if (facets != null && facets.isNotEmpty) 'facets': facets.join(','),
+      'boost_phrase': boostPhrase.toString(),
+      'index_id': ?indexId,
+    };
+    final Uri uri = uriHelper.getUri(
+      path: '/search',
+      forcedHost: _getHost(uriHelper),
+      queryParameters: queryParameters,
+    );
+    final Response response = await HttpHelper().doGetRequest(
+      uri,
+      user: user,
+      uriHelper: uriHelper,
+    );
+    HttpStatusException.check(response);
+    return SearchaliciousResult.fromJson(
       HttpHelper().jsonDecode(utf8.decode(response.bodyBytes)),
     );
   }
