@@ -1,5 +1,5 @@
-/// Normalizes Search-a-licious hit maps into the JSON shape expected by
-/// `Product.fromJson`.
+/// Internal helper that normalizes Search-a-licious hit maps into the JSON
+/// shape expected by `Product.fromJson`. Not exported from the public library.
 class SearchaliciousProductMapper {
   SearchaliciousProductMapper._();
 

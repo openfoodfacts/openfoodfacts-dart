@@ -14,14 +14,15 @@ import 'search/taxonomy_name.dart';
 import 'utils/product_fields.dart';
 import 'utils/uri_helper.dart';
 
-/// Client calls of the Open Food Facts Elastic Search API.
+/// Client calls of the Open Food Facts search API (autocomplete and
+/// Search-a-licious).
 class OpenFoodSearchAPIClient {
   OpenFoodSearchAPIClient._();
 
-  /// Subdomain of the Elastic Search API.
+  /// Subdomain of the search API.
   static const String _subdomain = 'search';
 
-  /// Host of the Elastic Search API.
+  /// Host of the search API.
   static String _getHost(UriProductHelper uriHelper) =>
       uriHelper.getHost(_subdomain);
 
@@ -75,12 +76,25 @@ class OpenFoodSearchAPIClient {
   /// Throws if [query] is blank (including empty [countriesTags]) and [sortBy]
   /// is null.
   ///
+  /// When [fields] is omitted or empty, the full hit document is returned.
+  ///
+  /// [facets] expects Search-a-licious index field names (for example
+  /// `'brands'` and `'categories'`, not `'brands_tags'` or `'categories_tags'`).
+  ///
   /// When [countriesTags] is provided, each tag is quoted as `countries:"tag"`
   /// so colons are not parsed as Lucene field separators. Multiple countries
   /// are combined with `OR` inside parentheses.
   ///
   /// [indexId] is kept as a raw string because only the `'off'` index exists on
   /// the public service and any other value returns HTTP 422.
+  ///
+  /// Returned [Product] hits leave `countries`, `categories`, `labels`,
+  /// `origins`, `manufacturingPlaces`, `traces`, `embCodes`,
+  /// `novaGroupsMarkers`, `packagings`, and `selectedImages` null because
+  /// Search-a-licious sends incompatible shapes; tag lists are mapped to
+  /// `countriesTags`, `categoriesTags`, `labelsTags`, `statesTags`, and
+  /// `tracesTags`, and images remain available via `image_front_url` and
+  /// `image_front_small_url`.
   static Future<SearchaliciousResult> search({
     final String? query,
     final List<OpenFoodFactsLanguage>? languages,

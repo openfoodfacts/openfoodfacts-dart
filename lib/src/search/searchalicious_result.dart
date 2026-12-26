@@ -9,6 +9,15 @@ part 'searchalicious_result.g.dart';
 /// Result of a Search-a-licious `/search` request.
 @JsonSerializable()
 class SearchaliciousResult extends JsonObject {
+  /// Normalized product hits returned by `/search`.
+  ///
+  /// For Search-a-licious results, `countries`, `categories`, `labels`,
+  /// `origins`, `manufacturingPlaces`, `traces`, `embCodes`,
+  /// `novaGroupsMarkers`, `packagings`, and `selectedImages` come back null
+  /// because the index returns incompatible shapes. Tag lists are exposed via
+  /// `countriesTags`, `categoriesTags`, `labelsTags`, `statesTags`, and
+  /// `tracesTags`, and images remain available through `image_front_url` and
+  /// `image_front_small_url`.
   @JsonKey(fromJson: _hitsFromJson)
   final List<Product>? hits;
 

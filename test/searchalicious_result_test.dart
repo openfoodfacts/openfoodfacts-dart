@@ -6,7 +6,10 @@ void main() {
     test(
       'parses a real captured hit payload with normalized product and facets',
       () {
-        // Captured from GET https://search.openfoodfacts.org/search?q=code:3017620422003&page_size=1&facets=brands,categories
+        // Trimmed capture from GET https://search.openfoodfacts.org/search?q=code:3017620422003&page_size=1&facets=brands,categories
+        // (the live payload has additional fields and states; traces, origins,
+        // manufacturing_places, and emb_codes are included here to exercise all
+        // list-to-tags and drop rules in one test).
         final Map<String, dynamic> payload = <String, dynamic>{
           'hits': <Map<String, dynamic>>[
             <String, dynamic>{
