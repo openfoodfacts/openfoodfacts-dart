@@ -75,6 +75,7 @@ class OpenFoodSearchAPIClient {
     'nutrition_grade_fr': 'nutriscore_grade',
     'countries_tags': 'countries',
     'brands_tags': 'brands',
+    'stores_tags': 'stores',
     'allergens_tags': 'allergens',
     'categories_tags': 'categories',
     'labels_tags': 'labels',
@@ -88,12 +89,13 @@ class OpenFoodSearchAPIClient {
   /// Throws if [query] is blank (including empty [countriesTags]) and [sortBy]
   /// is null.
   ///
-  /// When [fields] is omitted or empty, the full hit document is returned.
+  /// When [fields] is omitted, empty, or contains [ProductField.ALL], the full
+  /// hit document is returned.
   /// [fields] accepts `Product.fromJson` field names and translates
   /// `nutrition_grade_fr` → `nutriscore_grade`, `countries_tags` → `countries`,
-  /// `brands_tags` → `brands`, `allergens_tags` → `allergens`,
-  /// `categories_tags` → `categories`, and `labels_tags` → `labels`; unknown
-  /// names pass through unchanged.
+  /// `brands_tags` → `brands`, `stores_tags` → `stores`,
+  /// `allergens_tags` → `allergens`, `categories_tags` → `categories`, and
+  /// `labels_tags` → `labels`; unknown names pass through unchanged.
   ///
   /// [facets] expects Search-a-licious index field names (for example
   /// `'brands'` and `'categories'`, not `'brands_tags'` or `'categories_tags'`).
@@ -162,7 +164,9 @@ class OpenFoodSearchAPIClient {
             .join(','),
       'page': page.toString(),
       'page_size': pageSize.toString(),
-      if (fields != null && fields.isNotEmpty)
+      if (fields != null &&
+          fields.isNotEmpty &&
+          !fields.any((ProductField field) => field == ProductField.ALL))
         'fields':
             convertFieldsToStrings(
                   fields,

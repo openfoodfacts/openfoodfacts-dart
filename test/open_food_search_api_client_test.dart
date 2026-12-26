@@ -201,6 +201,7 @@ void main() {
             ProductField.NUTRISCORE,
             ProductField.COUNTRIES_TAGS,
             ProductField.BRANDS_TAGS,
+            ProductField.STORES_TAGS,
             ProductField.ALLERGENS,
             ProductField.CATEGORIES_TAGS,
             ProductField.LABELS_TAGS,
@@ -213,9 +214,30 @@ void main() {
       expect(
         capturedUri.queryParameters['fields'],
         equals(
-          'nutriscore_grade,countries,brands,allergens,categories,labels,code',
+          'nutriscore_grade,countries,brands,stores,allergens,categories,labels,code',
         ),
       );
+    });
+
+    test('omits fields parameter when ProductField.ALL is passed', () async {
+      late Uri capturedUri;
+      final MockClient mockClient = MockClient((http.Request request) async {
+        capturedUri = request.url;
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
+          200,
+        );
+      });
+
+      await http.runWithClient(
+        () => OpenFoodSearchAPIClient.search(
+          query: 'nutella',
+          fields: <ProductField>[ProductField.ALL],
+        ),
+        () => mockClient,
+      );
+
+      expect(capturedUri.queryParameters.containsKey('fields'), isFalse);
     });
 
     test('escapes backslashes and quotes in country tags', () async {
