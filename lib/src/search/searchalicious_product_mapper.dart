@@ -16,7 +16,7 @@ class SearchaliciousProductMapper {
   ];
 
   /// Returns a normalized copy of a single Search-a-licious hit map.
-  static Map<String, dynamic> normalizeHit(final Map<String, dynamic> hit) {
+  static Map<String, dynamic> normalizeHit(Map<String, dynamic> hit) {
     final Map<String, dynamic> normalized = Map<String, dynamic>.of(hit);
 
     final List<String>? brands = _asStringList(normalized['brands']);
@@ -24,7 +24,7 @@ class SearchaliciousProductMapper {
       final List<String> stripped = brands.map(_stripLangPrefix).toList();
       normalized['brands'] = stripped.join(', ');
       normalized['brands_tags'] ??= stripped
-          .map((final String s) => s.toLowerCase())
+          .map((String s) => s.toLowerCase())
           .toList();
     }
 
@@ -43,7 +43,7 @@ class SearchaliciousProductMapper {
       final List<String> stripped = stores.map(_stripLangPrefix).toList();
       normalized['stores'] = stripped.join(', ');
       normalized['stores_tags'] ??= stripped
-          .map((final String s) => s.toLowerCase())
+          .map((String s) => s.toLowerCase())
           .toList();
     }
 
@@ -74,9 +74,9 @@ class SearchaliciousProductMapper {
     return normalized;
   }
 
-  static String _stripLangPrefix(final String value) =>
+  static String _stripLangPrefix(String value) =>
       value.replaceFirst(_langPrefix, '');
 
-  static List<String>? _asStringList(final dynamic value) =>
+  static List<String>? _asStringList(dynamic value) =>
       value is List ? value.whereType<String>().toList() : null;
 }

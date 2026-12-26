@@ -250,17 +250,18 @@ void main() {
     });
 
     test('parses an empty payload with page_count 0', () {
-      final SearchaliciousResult result =
-          SearchaliciousResult.fromJson(<String, dynamic>{
-            'hits': <Map<String, dynamic>>[],
-            'count': 0,
-            'page': 1,
-            'page_size': 20,
-            'page_count': 0,
-            'is_count_exact': true,
-            'took': 3,
-            'timed_out': false,
-          });
+      final SearchaliciousResult result = SearchaliciousResult.fromJson(
+        <String, dynamic>{
+          'hits': <Map<String, dynamic>>[],
+          'count': 0,
+          'page': 1,
+          'page_size': 20,
+          'page_count': 0,
+          'is_count_exact': true,
+          'took': 3,
+          'timed_out': false,
+        },
+      );
 
       expect(result.hits, isEmpty);
       expect(result.count, equals(0));

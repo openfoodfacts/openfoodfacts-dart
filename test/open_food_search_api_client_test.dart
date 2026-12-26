@@ -13,9 +13,7 @@ void main() {
   group('$OpenFoodSearchAPIClient search', () {
     test('builds expected host, path, and query parameters', () async {
       late Uri capturedUri;
-      final MockClient mockClient = MockClient((
-        final http.Request request,
-      ) async {
+      final MockClient mockClient = MockClient((http.Request request) async {
         capturedUri = request.url;
         return http.Response.bytes(
           utf8.encode(
@@ -87,9 +85,7 @@ void main() {
 
     test('ORs multiple countries in the Lucene query', () async {
       late Uri capturedUri;
-      final MockClient mockClient = MockClient((
-        final http.Request request,
-      ) async {
+      final MockClient mockClient = MockClient((http.Request request) async {
         capturedUri = request.url;
         return http.Response.bytes(
           utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
@@ -113,9 +109,7 @@ void main() {
 
     test('ignores blank country tags', () async {
       late Uri capturedUri;
-      final MockClient mockClient = MockClient((
-        final http.Request request,
-      ) async {
+      final MockClient mockClient = MockClient((http.Request request) async {
         capturedUri = request.url;
         return http.Response.bytes(
           utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
@@ -148,9 +142,7 @@ void main() {
 
     test('allows blank query when sortBy is provided', () async {
       late Uri capturedUri;
-      final MockClient mockClient = MockClient((
-        final http.Request request,
-      ) async {
+      final MockClient mockClient = MockClient((http.Request request) async {
         capturedUri = request.url;
         return http.Response.bytes(
           utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
@@ -172,7 +164,7 @@ void main() {
 
     test('throws HttpStatusException on 422 response', () async {
       final MockClient mockClient = MockClient(
-        (final http.Request request) async =>
+        (http.Request request) async =>
             http.Response('{"detail":"Invalid index_id"}', 422),
       );
 
@@ -184,7 +176,7 @@ void main() {
         ),
         throwsA(
           isA<HttpStatusException>().having(
-            (final HttpStatusException e) => e.statusCode,
+            (HttpStatusException e) => e.statusCode,
             'statusCode',
             422,
           ),

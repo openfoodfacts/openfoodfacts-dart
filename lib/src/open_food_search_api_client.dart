@@ -96,18 +96,18 @@ class OpenFoodSearchAPIClient {
   /// `tracesTags`, and images remain available via `image_front_url` and
   /// `image_front_small_url`.
   static Future<SearchaliciousResult> search({
-    final String? query,
-    final List<OpenFoodFactsLanguage>? languages,
-    final int page = 1,
-    final int pageSize = 20,
-    final List<ProductField>? fields,
-    final String? sortBy,
-    final List<String>? facets,
-    final List<String>? countriesTags,
-    final bool boostPhrase = false,
-    final String? indexId,
-    final User? user,
-    final UriProductHelper uriHelper = uriHelperFoodProd,
+    String? query,
+    List<OpenFoodFactsLanguage>? languages,
+    int page = 1,
+    int pageSize = 20,
+    List<ProductField>? fields,
+    String? sortBy,
+    List<String>? facets,
+    List<String>? countriesTags,
+    bool boostPhrase = false,
+    String? indexId,
+    User? user,
+    UriProductHelper uriHelper = uriHelperFoodProd,
   }) async {
     final String trimmedQuery = query?.trim() ?? '';
     final String? trimmedSortBy = sortBy?.trim();
@@ -131,7 +131,7 @@ class OpenFoodSearchAPIClient {
       if (queryParts.isNotEmpty) 'q': queryParts.join(' '),
       if (languages != null && languages.isNotEmpty)
         'langs': languages
-            .map((final OpenFoodFactsLanguage language) => language.offTag)
+            .map((OpenFoodFactsLanguage language) => language.offTag)
             .join(','),
       'page': page.toString(),
       'page_size': pageSize.toString(),

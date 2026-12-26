@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+
 import '../interface/json_object.dart';
 import '../model/product.dart';
 import 'searchalicious_facet.dart';
@@ -61,15 +62,15 @@ class SearchaliciousResult extends JsonObject {
     this.facets,
   });
 
-  static List<Product>? _hitsFromJson(final List<dynamic>? json) => json
+  static List<Product>? _hitsFromJson(List<dynamic>? json) => json
       ?.map(
-        (final dynamic e) => Product.fromJson(
+        (dynamic e) => Product.fromJson(
           SearchaliciousProductMapper.normalizeHit(e as Map<String, dynamic>),
         ),
       )
       .toList();
 
-  static List<String>? _warningsFromJson(final dynamic value) =>
+  static List<String>? _warningsFromJson(dynamic value) =>
       value is List ? value.whereType<String>().toList() : null;
 
   factory SearchaliciousResult.fromJson(Map<String, dynamic> json) =>
