@@ -3,14 +3,29 @@
 class SearchaliciousProductMapper {
   SearchaliciousProductMapper._();
 
+  static final RegExp _langPrefix = RegExp(r'^[a-zA-Z]{2,3}:');
+
+  static const List<String> _listToTagsKeys = <String>[
+    'countries',
+    'categories',
+    'labels',
+    'origins',
+    'manufacturing_places',
+    'traces',
+    'states',
+  ];
+
   /// Returns a normalized copy of a single Search-a-licious hit map.
   static Map<String, dynamic> normalizeHit(final Map<String, dynamic> hit) {
     final Map<String, dynamic> normalized = Map<String, dynamic>.of(hit);
 
     final List<String>? brands = _asStringList(normalized['brands']);
     if (brands != null) {
-      normalized['brands'] = brands.join(',');
-      normalized['brands_tags'] ??= brands;
+      final List<String> stripped = brands.map(_stripLangPrefix).toList();
+      normalized['brands'] = stripped.join(', ');
+      normalized['brands_tags'] ??= stripped
+          .map((final String s) => s.toLowerCase())
+          .toList();
     }
 
     final List<String>? additives = _asStringList(normalized['additives']);
@@ -25,14 +40,19 @@ class SearchaliciousProductMapper {
 
     final List<String>? stores = _asStringList(normalized['stores']);
     if (stores != null) {
-      normalized['stores'] = stores.join(',');
-      normalized['stores_tags'] ??= stores;
+      final List<String> stripped = stores.map(_stripLangPrefix).toList();
+      normalized['stores'] = stripped.join(', ');
+      normalized['stores_tags'] ??= stripped
+          .map((final String s) => s.toLowerCase())
+          .toList();
     }
 
-    final List<String>? countries = _asStringList(normalized['countries']);
-    if (countries != null) {
-      normalized.remove('countries');
-      normalized['countries_tags'] ??= countries;
+    for (final String key in _listToTagsKeys) {
+      final List<String>? values = _asStringList(normalized[key]);
+      if (values != null) {
+        normalized.remove(key);
+        normalized['${key}_tags'] ??= values;
+      }
     }
 
     final dynamic nutriscore =
@@ -41,15 +61,22 @@ class SearchaliciousProductMapper {
       normalized['nutrition_grade_fr'] ??= nutriscore;
     }
 
-    // Search-a-licious returns a different selected_images shape than the main
-    // API and adds per-hit _score metadata.
+    // Product casts emb_codes to String, nova_groups_markers to Map,
+    // packagings to List<ProductPackaging>, and selected_images to a different
+    // nested map shape; Search-a-licious returns incompatible shapes (and adds
+    // per-hit _score metadata).
+    normalized.remove('emb_codes');
+    normalized.remove('nova_groups_markers');
+    normalized.remove('packagings');
     normalized.remove('selected_images');
     normalized.remove('_score');
 
     return normalized;
   }
 
-  static List<String>? _asStringList(final dynamic value) => value is List
-      ? value.map((final dynamic e) => e.toString()).toList()
-      : null;
+  static String _stripLangPrefix(final String value) =>
+      value.replaceFirst(_langPrefix, '');
+
+  static List<String>? _asStringList(final dynamic value) =>
+      value is List ? value.whereType<String>().toList() : null;
 }

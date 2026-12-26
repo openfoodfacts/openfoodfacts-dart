@@ -17,9 +17,7 @@ SearchaliciousResult _$SearchaliciousResultFromJson(
   isCountExact: JsonObject.parseBool(json['is_count_exact']),
   took: JsonObject.parseInt(json['took']),
   timedOut: JsonObject.parseBool(json['timed_out']),
-  warnings: (json['warnings'] as List<dynamic>?)
-      ?.map((e) => e as String)
-      .toList(),
+  warnings: SearchaliciousResult._warningsFromJson(json['warnings']),
   facets: (json['facets'] as Map<String, dynamic>?)?.map(
     (k, e) =>
         MapEntry(k, SearchaliciousFacet.fromJson(e as Map<String, dynamic>)),

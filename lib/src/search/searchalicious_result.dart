@@ -33,7 +33,7 @@ class SearchaliciousResult extends JsonObject {
   @JsonKey(name: 'timed_out', fromJson: JsonObject.parseBool)
   final bool? timedOut;
 
-  @JsonKey()
+  @JsonKey(fromJson: _warningsFromJson)
   final List<String>? warnings;
 
   @JsonKey()
@@ -59,6 +59,9 @@ class SearchaliciousResult extends JsonObject {
         ),
       )
       .toList();
+
+  static List<String>? _warningsFromJson(final dynamic value) =>
+      value is List ? value.whereType<String>().toList() : null;
 
   factory SearchaliciousResult.fromJson(Map<String, dynamic> json) =>
       _$SearchaliciousResultFromJson(json);

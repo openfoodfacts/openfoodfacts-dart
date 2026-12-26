@@ -24,7 +24,7 @@ void main() {
                 <String, dynamic>{
                   'code': '3017620422003',
                   'product_name': 'Nutella',
-                  'brands': <String>['Ferrero'],
+                  'brands': <String>['xx:Ferrero'],
                 },
               ],
               'count': 1,
@@ -52,21 +52,20 @@ void main() {
           pageSize: 15,
           fields: <ProductField>[ProductField.BARCODE, ProductField.NAME],
           sortBy: 'popularity_key',
-          facets: <String>['brands_tags', 'categories_tags'],
+          facets: <String>['brands', 'categories'],
           boostPhrase: true,
           indexId: 'off',
-          countriesTags: <String>['en:france', 'en:belgium'],
+          countriesTags: <String>['en:france'],
         ),
         () => mockClient,
       );
 
       expect(capturedUri.host, equals('search.openfoodfacts.org'));
       expect(capturedUri.path, equals('/search'));
+      expect(capturedUri.queryParameters.containsKey('app_name'), isFalse);
       expect(
         capturedUri.queryParameters['q'],
-        equals(
-          'nutella countries_tags:"en:france" countries_tags:"en:belgium"',
-        ),
+        equals('nutella countries:"en:france"'),
       );
       expect(capturedUri.queryParameters['langs'], equals('fr,en'));
       expect(capturedUri.queryParameters['page'], equals('2'));
@@ -78,12 +77,61 @@ void main() {
       expect(capturedUri.queryParameters['sort_by'], equals('popularity_key'));
       expect(
         capturedUri.queryParameters['facets'],
-        equals('brands_tags,categories_tags'),
+        equals('brands,categories'),
       );
       expect(capturedUri.queryParameters['boost_phrase'], equals('true'));
       expect(capturedUri.queryParameters['index_id'], equals('off'));
       expect(result.hits, hasLength(1));
       expect(result.hits!.single.barcode, equals('3017620422003'));
+    });
+
+    test('ORs multiple countries in the Lucene query', () async {
+      late Uri capturedUri;
+      final MockClient mockClient = MockClient((
+        final http.Request request,
+      ) async {
+        capturedUri = request.url;
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
+          200,
+        );
+      });
+
+      await http.runWithClient(
+        () => OpenFoodSearchAPIClient.search(
+          query: 'nutella',
+          countriesTags: <String>['en:france', 'en:belgium'],
+        ),
+        () => mockClient,
+      );
+
+      expect(
+        capturedUri.queryParameters['q'],
+        equals('nutella (countries:"en:france" OR countries:"en:belgium")'),
+      );
+    });
+
+    test('ignores blank country tags', () async {
+      late Uri capturedUri;
+      final MockClient mockClient = MockClient((
+        final http.Request request,
+      ) async {
+        capturedUri = request.url;
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(<String, dynamic>{'hits': <dynamic>[]})),
+          200,
+        );
+      });
+
+      await http.runWithClient(
+        () => OpenFoodSearchAPIClient.search(
+          query: 'nutella',
+          countriesTags: <String>['   ', ''],
+        ),
+        () => mockClient,
+      );
+
+      expect(capturedUri.queryParameters['q'], equals('nutella'));
     });
 
     test('throws when query is blank and sortBy is null', () {
@@ -92,6 +140,10 @@ void main() {
         throwsA(isA<Exception>()),
       );
       expect(() => OpenFoodSearchAPIClient.search(), throwsA(isA<Exception>()));
+      expect(
+        () => OpenFoodSearchAPIClient.search(countriesTags: <String>['   ']),
+        throwsA(isA<Exception>()),
+      );
     });
 
     test('allows blank query when sortBy is provided', () async {

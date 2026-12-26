@@ -75,9 +75,9 @@ class OpenFoodSearchAPIClient {
   /// Throws if [query] is blank (including empty [countriesTags]) and [sortBy]
   /// is null.
   ///
-  /// When [countriesTags] is provided, each tag is appended to `q` as
-  /// `countries_tags:"tag"`, quoted so colons are not parsed as Lucene field
-  /// separators.
+  /// When [countriesTags] is provided, each tag is quoted as `countries:"tag"`
+  /// so colons are not parsed as Lucene field separators. Multiple countries
+  /// are combined with `OR` inside parentheses.
   ///
   /// [indexId] is kept as a raw string because only the `'off'` index exists on
   /// the public service and any other value returns HTTP 422.
@@ -97,11 +97,17 @@ class OpenFoodSearchAPIClient {
   }) async {
     final String trimmedQuery = query?.trim() ?? '';
     final String? trimmedSortBy = sortBy?.trim();
-    final List<String> queryParts = <String>[
-      if (trimmedQuery.isNotEmpty) trimmedQuery,
+    final List<String> countryClauses = <String>[
       if (countriesTags != null)
         for (final String tag in countriesTags)
-          if (tag.trim().isNotEmpty) 'countries_tags:"${tag.trim()}"',
+          if (tag.trim().isNotEmpty) 'countries:"${tag.trim()}"',
+    ];
+    final List<String> queryParts = <String>[
+      if (trimmedQuery.isNotEmpty) trimmedQuery,
+      if (countryClauses.length == 1)
+        countryClauses.single
+      else if (countryClauses.length > 1)
+        '(${countryClauses.join(' OR ')})',
     ];
     if (queryParts.isEmpty &&
         (trimmedSortBy == null || trimmedSortBy.isEmpty)) {
@@ -130,6 +136,9 @@ class OpenFoodSearchAPIClient {
       path: '/search',
       forcedHost: _getHost(uriHelper),
       queryParameters: queryParameters,
+      // /search rejects unknown query parameters (such as app_name and
+      // app_version) with HTTP 422, unlike /autocomplete.
+      addUserAgentParameters: false,
     );
     final Response response = await HttpHelper().doGetRequest(
       uri,
