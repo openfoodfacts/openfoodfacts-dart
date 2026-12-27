@@ -99,6 +99,7 @@ const _$DiscountTypeEnumMap = {
 const _$PricePerEnumMap = {
   PricePer.unit: 'UNIT',
   PricePer.kilogram: 'KILOGRAM',
+  PricePer.liter: 'LITER',
 };
 
 const _$CurrencyEnumMap = {
