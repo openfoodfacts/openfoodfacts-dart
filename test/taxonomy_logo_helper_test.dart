@@ -422,5 +422,49 @@ void main() {
       );
       expect(helper.hasCachedManifest, isTrue);
     });
+
+    test('rejects manifest paths that attempt directory traversal', () {
+      final TaxonomyLogoHelper helper = TaxonomyLogoHelper.fromManifest(
+        TaxonomyLogoManifest(
+          version: 1,
+          brands: <String, String>{
+            'traversal-primary': '../secret/logo.png',
+            'nested-traversal': 'xx/../../secret/logo.png',
+            'dot-segment': './xx/brands/logo.png',
+            'backslash': r'..\secret\logo.png',
+            'svg-with-traversal-raster': 'xx/brands/logo.svg',
+          },
+          brandsRaster: <String, String>{
+            'svg-with-traversal-raster': '../secret/raster.png',
+          },
+        ),
+        baseUri: Uri.parse('https://cdn.example.org/brand-images'),
+      );
+
+      expect(
+        helper.resolveLogoUriSync(LogoCategory.brands, 'traversal-primary'),
+        isNull,
+      );
+      expect(
+        helper.resolveLogoUriSync(LogoCategory.brands, 'nested-traversal'),
+        isNull,
+      );
+      expect(
+        helper.resolveLogoUriSync(LogoCategory.brands, 'dot-segment'),
+        isNull,
+      );
+      expect(
+        helper.resolveLogoUriSync(LogoCategory.brands, 'backslash'),
+        isNull,
+      );
+      expect(
+        helper.resolveLogoUriSync(
+          LogoCategory.brands,
+          'svg-with-traversal-raster',
+          preference: LogoFormatPreference.preferPng,
+        ),
+        isNull,
+      );
+    });
   });
 }

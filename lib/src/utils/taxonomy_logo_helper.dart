@@ -669,14 +669,24 @@ class TaxonomyLogoHelper {
       slug,
       preference: preference,
     );
-    if (relPath == null || relPath.isEmpty) {
+    if (relPath == null || relPath.isEmpty || relPath.contains('\\')) {
       return null;
     }
     final List<String> segments = relPath
         .split('/')
         .where((String s) => s.isNotEmpty)
         .toList();
-    return baseUri.resolveUri(Uri(pathSegments: segments));
+    if (segments.isEmpty || segments.any((String s) => s == '.' || s == '..')) {
+      return null;
+    }
+    final Uri resolved = baseUri.resolveUri(Uri(pathSegments: segments));
+    if (resolved.scheme != baseUri.scheme ||
+        resolved.host != baseUri.host ||
+        resolved.port != baseUri.port ||
+        !resolved.path.startsWith(baseUri.path)) {
+      return null;
+    }
+    return resolved;
   }
 
   /// Convenience helper returning the resolved URL string or `null`.
