@@ -389,6 +389,7 @@ void main() {
       final Future<Uri?> secondLookup = helper.getLogoUri(
         LogoCategory.stores,
         'carrefour',
+        forceRefresh: true,
       );
 
       // First request finishes before second while cache write is gated by generation.
@@ -466,5 +467,58 @@ void main() {
         isNull,
       );
     });
+
+    test(
+      'shares in-flight manifest load between concurrent cold lookups',
+      () async {
+        final Completer<http.Response> completer = Completer<http.Response>();
+        int requestCount = 0;
+
+        final MockClient client = MockClient((_) {
+          requestCount++;
+          return completer.future;
+        });
+
+        final TaxonomyLogoHelper helper = TaxonomyLogoHelper(
+          baseUri: Uri.parse('https://cdn.example.org/brand-images'),
+          httpClient: client,
+        );
+
+        final Future<Uri?> firstLookup = helper.getLogoUri(
+          LogoCategory.brands,
+          'nutella',
+        );
+        final Future<Uri?> secondLookup = helper.getLogoUri(
+          LogoCategory.stores,
+          'carrefour',
+        );
+
+        await Future<void>.delayed(Duration.zero);
+        expect(requestCount, 1);
+
+        completer.complete(
+          http.Response(
+            jsonEncode(<String, dynamic>{
+              'version': 1,
+              'brands': <String, String>{'nutella': 'xx/brands/nutella.svg'},
+              'stores': <String, String>{
+                'carrefour': 'xx/stores/carrefour.svg',
+              },
+            }),
+            200,
+          ),
+        );
+
+        expect(
+          (await firstLookup).toString(),
+          'https://cdn.example.org/brand-images/xx/brands/nutella.svg',
+        );
+        expect(
+          (await secondLookup).toString(),
+          'https://cdn.example.org/brand-images/xx/stores/carrefour.svg',
+        );
+        expect(requestCount, 1);
+      },
+    );
   });
 }

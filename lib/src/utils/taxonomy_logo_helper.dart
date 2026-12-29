@@ -188,6 +188,7 @@ class TaxonomyLogoHelper {
   final http.Client? httpClient;
 
   TaxonomyLogoManifest? _cachedManifest;
+  Future<TaxonomyLogoManifest>? _inFlightLoad;
   int _loadGeneration = 0;
 
   static final RegExp _langPrefixRegex = RegExp(r'^[a-z]{2,3}:');
@@ -571,6 +572,7 @@ class TaxonomyLogoHelper {
   /// Clears any cached [TaxonomyLogoManifest].
   void clearCache() {
     _cachedManifest = null;
+    _inFlightLoad = null;
     _loadGeneration++;
   }
 
@@ -596,11 +598,24 @@ class TaxonomyLogoHelper {
   }
 
   /// Loads and caches the manifest from `baseUri/manifestPath`.
-  Future<TaxonomyLogoManifest> loadManifest({bool forceRefresh = false}) async {
-    if (!forceRefresh && _cachedManifest != null) {
-      return _cachedManifest!;
+  Future<TaxonomyLogoManifest> loadManifest({bool forceRefresh = false}) {
+    if (!forceRefresh) {
+      if (_cachedManifest != null) {
+        return Future<TaxonomyLogoManifest>.value(_cachedManifest!);
+      }
+      if (_inFlightLoad != null) {
+        return _inFlightLoad!;
+      }
     }
     final int generation = ++_loadGeneration;
+    final Future<TaxonomyLogoManifest> future = _fetchAndCacheManifest(
+      generation,
+    );
+    _inFlightLoad = future;
+    return future;
+  }
+
+  Future<TaxonomyLogoManifest> _fetchAndCacheManifest(int generation) async {
     final http.Client client = httpClient ?? http.Client();
     final bool ownsClient = httpClient == null;
     try {
@@ -625,6 +640,9 @@ class TaxonomyLogoHelper {
       }
       return manifest;
     } finally {
+      if (generation == _loadGeneration) {
+        _inFlightLoad = null;
+      }
       if (ownsClient) {
         client.close();
       }
