@@ -24,7 +24,12 @@ workflows:
     '.github/workflows/release_to_pub.dev.yml': []
     '.github/workflows/semantic-pr.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
+    '.github/workflows/test-live-api.yml':
+        - 'actions/cache@v6.1.0'
+        - 'actions/checkout@v7.0.1'
+        - 'dart-lang/setup-dart@v1.8.1'
     '.github/workflows/test-sdk.yml':
+        - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
         - 'dart-lang/setup-dart@v1.8.1'

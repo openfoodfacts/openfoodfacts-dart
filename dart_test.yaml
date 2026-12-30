@@ -1,0 +1,16 @@
+# Dart test configuration: https://github.com/dart-lang/test/blob/master/pkgs/test/doc/configuration.md
+tags:
+  live:
+    # Integration tests that make live network requests to external servers.
+  events:
+    # Live integration tests for the Events API (EventsAPIClient).
+  folksonomy:
+    # Live integration tests for the Folksonomy API (FolksonomyAPIClient).
+  food:
+    # Live integration tests for the Open Food Facts API (OpenFoodAPIClient).
+  prices:
+    # Live integration tests for the Open Prices API (OpenPricesAPIClient).
+  robotoff:
+    # Live integration tests for the Robotoff API (RobotoffAPIClient).
+  search:
+    # Live integration tests for the Elastic Search API (OpenFoodSearchAPIClient).
