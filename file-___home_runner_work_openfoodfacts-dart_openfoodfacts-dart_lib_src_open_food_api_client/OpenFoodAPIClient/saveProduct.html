@@ -105,6 +105,9 @@ or update data in specific language: <a href="https://github.com/openfoodfacts/o
   OpenFoodFactsCountry? country,
   OpenFoodFactsLanguage? language,
 }) async {
+  if (product.barcode == null || product.barcode!.trim().isEmpty) {
+    return Status(status: 0, statusVerbose: Status.invalidCodeErrorMessage);
+  }
   final Map&lt;String, String&gt; parameterMap = &lt;String, String&gt;{};
   parameterMap.addAll(user.toData());
   parameterMap.addAll(product.toServerData());
