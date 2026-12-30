@@ -1,3 +1,6 @@
+@Tags(['live', 'robotoff'])
+library;
+
 import 'package:openfoodfacts/openfoodfacts.dart';
 import 'package:test/test.dart';
 

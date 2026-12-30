@@ -1,3 +1,6 @@
+@Tags(['live'])
+library;
+
 import 'dart:async';
 
 import 'package:openfoodfacts/openfoodfacts.dart';
@@ -110,6 +113,7 @@ void main() {
           uriHelper: uriHelperFoodTest,
         ),
       ),
+      tags: 'food',
     );
 
     test(
@@ -123,6 +127,7 @@ void main() {
           uriHelper: uriHelperFoodProd,
         ),
       ),
+      tags: 'search',
     );
   });
 }
