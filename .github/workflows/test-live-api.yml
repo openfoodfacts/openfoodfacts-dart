@@ -1,13 +1,16 @@
 name: Run live API tests
 
 on:
+  pull_request:
+  push:
+    branches:
+      - master
   schedule:
     - cron: '0 0,12 * * *'
   workflow_dispatch:
 
 concurrency:
-  group: test-live-api-${{ github.ref }}
-  cancel-in-progress: true
+  group: test-live-api
 
 permissions:
   contents: read

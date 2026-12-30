@@ -30,15 +30,19 @@ dart pub run coverage:format_coverage --lcov --in ./.cov --out coverage.lcov
 
 ## Live API Integration Tests
 
-Tests that make live network requests to Open Food Facts, Open Prices, Robotoff, or Folksonomy servers are tagged with `@Tags(['live'])` (defined in `dart_test.yaml`) and run on a twice-daily schedule in `.github/workflows/test-live-api.yml`.
+Tests that make live network requests to Open Food Facts, Open Prices, Robotoff, or Folksonomy servers are tagged with `@Tags(['live'])` (defined in `dart_test.yaml`). They run in `.github/workflows/test-live-api.yml` on pull requests, pushes to `master`, a twice-daily schedule, and manual dispatch.
 
-To run live API tests locally:
+To run live API tests or the full test suite locally:
 
 ```bash
+# Run only live API tests
 dart test --tags live test/
+
+# Run all tests (offline unit tests + live API tests)
+dart test test/
 ```
 
 ## Test Tagging Convention
 
-- Offline unit tests (no external network access) should remain untagged so they run on every pull request.
-- Any new test file that makes live HTTP requests to external servers must include `@Tags(['live'])` at the top of the file.
+- Offline unit tests (no external network access) should remain untagged so they run in the fast `.github/workflows/test-sdk.yml` workflow.
+- Any new test file that makes live HTTP requests to external servers must include `@Tags(['live'])` at the top of the file so it runs in `.github/workflows/test-live-api.yml`.
