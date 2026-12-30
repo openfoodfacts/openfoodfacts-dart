@@ -30,12 +30,24 @@ dart pub run coverage:format_coverage --lcov --in ./.cov --out coverage.lcov
 
 ## Live API Integration Tests
 
-Tests that make live network requests to Open Food Facts, Open Prices, Robotoff, or Folksonomy servers are tagged with `@Tags(['live'])` (defined in `dart_test.yaml`). They run in `.github/workflows/test-live-api.yml` on pull requests, pushes to `master`, a twice-daily schedule, and manual dispatch.
+Tests that make live network requests are tagged with `'live'` plus one of the 6 API-specific tags defined in `dart_test.yaml`:
+
+- `events` — `EventsAPIClient`
+- `folksonomy` — `FolksonomyAPIClient`
+- `food` — `OpenFoodAPIClient`
+- `prices` — `OpenPricesAPIClient`
+- `robotoff` — `RobotoffAPIClient`
+- `search` — `OpenFoodSearchAPIClient`
+
+They run as 6 independent matrix jobs (`test-live-<api>`) in `.github/workflows/test-live-api.yml` on pull requests, pushes to `master`, a twice-daily schedule, and manual dispatch.
 
 To run live API tests or the full test suite locally:
 
 ```bash
-# Run only live API tests
+# Run a single live API bucket (events, folksonomy, food, prices, robotoff, or search)
+dart test --tags prices test/
+
+# Run all live API tests
 dart test --tags live test/
 
 # Run all tests (offline unit tests + live API tests)
@@ -45,4 +57,4 @@ dart test test/
 ## Test Tagging Convention
 
 - Offline unit tests (no external network access) should remain untagged so they run in the fast `.github/workflows/test-sdk.yml` workflow.
-- Any new test file that makes live HTTP requests to external servers must include `@Tags(['live'])` at the top of the file so it runs in `.github/workflows/test-live-api.yml`.
+- Any new test file that makes live HTTP requests to external servers must include `@Tags(['live', '<api>'])` (where `<api>` is one of `events`, `folksonomy`, `food`, `prices`, `robotoff`, or `search`) at the top of the file so it runs in the matching `.github/workflows/test-live-api.yml` job. If a single file exercises multiple APIs, keep `@Tags(['live'])` at the file level and tag each individual `test(...)` or `group(...)` with its API tag.

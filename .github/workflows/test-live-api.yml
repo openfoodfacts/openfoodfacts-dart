@@ -17,7 +17,18 @@ permissions:
 
 jobs:
   test-live-api:
+    name: test-live-${{ matrix.api }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api:
+          - events
+          - folksonomy
+          - food
+          - prices
+          - robotoff
+          - search
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
@@ -38,5 +49,5 @@ jobs:
       - name: Install dependencies
         run: dart pub get
 
-      - name: Run live API tests
-        run: dart test --tags live test/
+      - name: Run live ${{ matrix.api }} API tests
+        run: dart test --tags ${{ matrix.api }} test/

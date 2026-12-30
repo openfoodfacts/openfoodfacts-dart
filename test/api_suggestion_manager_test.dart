@@ -113,6 +113,7 @@ void main() {
           uriHelper: uriHelperFoodTest,
         ),
       ),
+      tags: 'food',
     );
 
     test(
@@ -126,6 +127,7 @@ void main() {
           uriHelper: uriHelperFoodProd,
         ),
       ),
+      tags: 'search',
     );
   });
 }

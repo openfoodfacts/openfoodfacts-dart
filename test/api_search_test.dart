@@ -1,4 +1,4 @@
-@Tags(['live'])
+@Tags(['live', 'search'])
 library;
 
 import 'package:openfoodfacts/openfoodfacts.dart';

@@ -1,4 +1,4 @@
-@Tags(['live'])
+@Tags(['live', 'food'])
 library;
 
 import 'package:http/http.dart' as http;
