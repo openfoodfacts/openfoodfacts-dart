@@ -133,6 +133,42 @@ void main() {
         ),
         returnsNormally,
       );
+      expect(
+        () => CreateReceiptItemParameters(
+          proofId: 1,
+          priceId: 1,
+          order: 1,
+          proofPrediction: 0,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => CreateReceiptItemParameters(
+          proofId: 1,
+          priceId: 1,
+          order: 1,
+          proofPrediction: -1,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => CreateReceiptItemParameters(
+          proofId: 1,
+          priceId: 1,
+          order: 1,
+          proofPrediction: null,
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => CreateReceiptItemParameters(
+          proofId: 1,
+          priceId: 1,
+          order: 1,
+          proofPrediction: 1,
+        ),
+        returnsNormally,
+      );
     });
 
     test('UpdateReceiptItemParameters with every field', () {
@@ -230,6 +266,37 @@ void main() {
         () => UpdateReceiptItemParameters(schemaVersion: 'a' * 20),
         returnsNormally,
       );
+      expect(
+        () => UpdateReceiptItemParameters(proofPrediction: 0),
+        throwsArgumentError,
+      );
+      expect(
+        () => UpdateReceiptItemParameters(proofPrediction: -1),
+        throwsArgumentError,
+      );
+      expect(
+        () => UpdateReceiptItemParameters(proofPrediction: null),
+        returnsNormally,
+      );
+      expect(
+        () => UpdateReceiptItemParameters(proofPrediction: 1),
+        returnsNormally,
+      );
+      expect(
+        () => UpdateReceiptItemParameters(priceId: 1, status: 0),
+        throwsArgumentError,
+      );
+      expect(
+        () => UpdateReceiptItemParameters(priceId: 1, status: 1),
+        returnsNormally,
+      );
+      expect(
+        () => UpdateReceiptItemParameters(priceId: null, status: 0),
+        returnsNormally,
+      );
+      final UpdateReceiptItemParameters mutatedUpdate =
+          UpdateReceiptItemParameters(priceId: 1)..status = 0;
+      expect(mutatedUpdate.toJson, throwsArgumentError);
     });
   });
 
@@ -330,6 +397,26 @@ void main() {
 
         expect(result.isError, isFalse);
         expect(result.isValueNull, isTrue);
+        expect(result.value, isNull);
+      });
+
+      test('malformed UTF-8 bytes 201 returns unreadableResponse', () async {
+        mockHttpHelper.responseToReturn = http.Response.bytes(<int>[255], 201);
+
+        final MaybeError<ReceiptItem?> result =
+            await OpenPricesAPIClient.createReceiptItem(
+              parameters: CreateReceiptItemParameters(
+                proofId: 1,
+                priceId: 1,
+                order: 1,
+              ),
+              bearerToken: 'my-token',
+            );
+
+        expect(result.isError, isFalse);
+        expect(result.isValueNull, isTrue);
+        expect(result.value, isNull);
+        expect(result.error, isNotNull);
       });
     });
 
@@ -424,6 +511,21 @@ void main() {
         expect(result.statusCode, equals(403));
         expect(result.detailError, equals('Permission denied.'));
         expect(result.error, contains('Permission denied.'));
+      });
+
+      test('403 with malformed UTF-8 bytes remains readable', () async {
+        mockHttpHelper.responseToReturn = http.Response.bytes(<int>[255], 403);
+
+        final MaybeError<bool> result =
+            await OpenPricesAPIClient.deleteReceiptItem(
+              receiptItemId: 2,
+              bearerToken: 'delete-token',
+            );
+
+        expect(result.isError, isTrue);
+        expect(result.statusCode, equals(403));
+        expect(result.error, isNotNull);
+        expect(result.detailError, isNotNull);
       });
 
       test('error response 404', () async {

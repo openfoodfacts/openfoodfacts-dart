@@ -417,12 +417,12 @@ class OpenPricesAPIClient {
     if (response.statusCode == 201) {
       try {
         final Map<String, dynamic> json = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<Price>.value(Price.fromJson(json));
+        return MaybeError<Price?>.value(Price.fromJson(json));
       } catch (e) {
-        return MaybeError<Price>.unreadableResponse(response);
+        return MaybeError<Price?>.unreadableResponse(response);
       }
     }
-    return MaybeError<Price>.responseError(response);
+    return MaybeError<Price?>.responseError(response);
   }
 
   /// Updates a price.
@@ -670,12 +670,12 @@ class OpenPricesAPIClient {
     if (response.statusCode == 201) {
       try {
         final Map<String, dynamic> json = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<PriceTag>.value(PriceTag.fromJson(json));
+        return MaybeError<PriceTag?>.value(PriceTag.fromJson(json));
       } catch (e) {
-        return MaybeError<PriceTag>.unreadableResponse(response);
+        return MaybeError<PriceTag?>.unreadableResponse(response);
       }
     }
-    return MaybeError<PriceTag>.responseError(response);
+    return MaybeError<PriceTag?>.responseError(response);
   }
 
   /// Partially updates a price tag.
@@ -716,7 +716,7 @@ class OpenPricesAPIClient {
   ///
   /// This endpoint requires authentication.
   /// The server answers 403 when the tag has a linked price, and the tag is not
-  /// removed (it keeps status 0).
+  /// removed (its status is unchanged).
   /// Returns true if successful (HTTP 204).
   ///
   /// cf. https://prices.openfoodfacts.org/api/docs
@@ -804,12 +804,12 @@ class OpenPricesAPIClient {
     if (response.statusCode == 201) {
       try {
         final Map<String, dynamic> json = HttpHelper().jsonDecodeUtf8(response);
-        return MaybeError<ReceiptItem>.value(ReceiptItem.fromJson(json));
+        return MaybeError<ReceiptItem?>.value(ReceiptItem.fromJson(json));
       } catch (e) {
-        return MaybeError<ReceiptItem>.unreadableResponse(response);
+        return MaybeError<ReceiptItem?>.unreadableResponse(response);
       }
     }
-    return MaybeError<ReceiptItem>.responseError(response);
+    return MaybeError<ReceiptItem?>.responseError(response);
   }
 
   /// Partially updates a receipt item.

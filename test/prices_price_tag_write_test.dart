@@ -113,6 +113,44 @@ void main() {
         ),
         throwsArgumentError,
       );
+      expect(
+        () => CreatePriceTagParameters(
+          proofId: 1,
+          boundingBox: [0.1, 0.2, 0.3, 0.4],
+          priceId: 0,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => CreatePriceTagParameters(
+          proofId: 1,
+          boundingBox: [0.1, 0.2, 0.3, 0.4],
+          priceId: -1,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => CreatePriceTagParameters(
+          proofId: 1,
+          boundingBox: [0.1, 0.2, 0.3, 0.4],
+          priceId: null,
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => CreatePriceTagParameters(
+          proofId: 1,
+          boundingBox: [0.1, 0.2, 0.3, 0.4],
+          priceId: 1,
+        ),
+        returnsNormally,
+      );
+      final CreatePriceTagParameters mutatedCreate = CreatePriceTagParameters(
+        proofId: 1,
+        boundingBox: [0.1, 0.2, 0.3, 0.4],
+        priceId: 1,
+      )..priceId = 0;
+      expect(mutatedCreate.toJson, throwsArgumentError);
     });
 
     test('UpdatePriceTagParameters with every field', () {
@@ -180,6 +218,14 @@ void main() {
         () => UpdatePriceTagParameters(boundingBox: [0.1, 0.5, 0.9, 0.5]),
         throwsArgumentError,
       );
+      expect(() => UpdatePriceTagParameters(priceId: 0), throwsArgumentError);
+      expect(() => UpdatePriceTagParameters(priceId: -1), throwsArgumentError);
+      expect(() => UpdatePriceTagParameters(priceId: null), returnsNormally);
+      expect(() => UpdatePriceTagParameters(priceId: 1), returnsNormally);
+      final UpdatePriceTagParameters mutatedUpdate = UpdatePriceTagParameters(
+        priceId: 1,
+      )..priceId = -1;
+      expect(mutatedUpdate.toJson, throwsArgumentError);
     });
   });
 
@@ -270,6 +316,25 @@ void main() {
 
         expect(result.isError, isFalse);
         expect(result.isValueNull, isTrue);
+        expect(result.value, isNull);
+      });
+
+      test('malformed UTF-8 bytes 201 returns unreadableResponse', () async {
+        mockHttpHelper.responseToReturn = http.Response.bytes(<int>[255], 201);
+
+        final MaybeError<PriceTag?> result =
+            await OpenPricesAPIClient.createPriceTag(
+              parameters: CreatePriceTagParameters(
+                proofId: 1,
+                boundingBox: [0.0, 0.0, 1.0, 1.0],
+              ),
+              bearerToken: 'my-token',
+            );
+
+        expect(result.isError, isFalse);
+        expect(result.isValueNull, isTrue);
+        expect(result.value, isNull);
+        expect(result.error, isNotNull);
       });
     });
 
@@ -367,6 +432,21 @@ void main() {
           result.error,
           contains('Cannot delete price tag with associated prices.'),
         );
+      });
+
+      test('403 with malformed UTF-8 bytes remains readable', () async {
+        mockHttpHelper.responseToReturn = http.Response.bytes(<int>[255], 403);
+
+        final MaybeError<bool> result =
+            await OpenPricesAPIClient.deletePriceTag(
+              priceTagId: 2,
+              bearerToken: 'delete-token',
+            );
+
+        expect(result.isError, isTrue);
+        expect(result.statusCode, equals(403));
+        expect(result.error, isNotNull);
+        expect(result.detailError, isNotNull);
       });
 
       test('error response 404', () async {

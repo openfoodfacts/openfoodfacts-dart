@@ -65,6 +65,13 @@ class CreateReceiptItemParameters extends JsonObject {
         'Must be at most 20 characters',
       );
     }
+    if (proofPrediction != null && proofPrediction! <= 0) {
+      throw ArgumentError.value(
+        proofPrediction,
+        'proofPrediction',
+        'Must be greater than 0',
+      );
+    }
   }
 
   @override

@@ -56,11 +56,25 @@ class UpdateReceiptItemParameters extends JsonObject {
     if (status != null && status != 0 && status != 1) {
       throw ArgumentError.value(status, 'status', 'Must be null, 0, or 1');
     }
+    if (priceId != null && status == 0) {
+      throw ArgumentError.value(
+        status,
+        'status',
+        'Cannot be 0 when priceId is set',
+      );
+    }
     if (schemaVersion != null && schemaVersion!.length > 20) {
       throw ArgumentError.value(
         schemaVersion,
         'schemaVersion',
         'Must be at most 20 characters',
+      );
+    }
+    if (proofPrediction != null && proofPrediction! <= 0) {
+      throw ArgumentError.value(
+        proofPrediction,
+        'proofPrediction',
+        'Must be greater than 0',
       );
     }
   }

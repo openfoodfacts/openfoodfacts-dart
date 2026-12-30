@@ -49,6 +49,9 @@ class UpdatePriceTagParameters extends JsonObject {
         );
       }
     }
+    if (priceId != null && priceId! <= 0) {
+      throw ArgumentError.value(priceId, 'priceId', 'Must be greater than 0');
+    }
   }
 
   @override

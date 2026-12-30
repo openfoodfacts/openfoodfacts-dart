@@ -52,6 +52,9 @@ class CreatePriceTagParameters extends JsonObject {
         'Coordinates [y_min, x_min, y_max, x_max] must satisfy y_min < y_max and x_min < x_max',
       );
     }
+    if (priceId != null && priceId! <= 0) {
+      throw ArgumentError.value(priceId, 'priceId', 'Must be greater than 0');
+    }
   }
 
   @override
