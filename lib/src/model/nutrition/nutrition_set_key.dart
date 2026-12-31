@@ -60,17 +60,32 @@ class NutritionSetKey {
       ',$perUnit'
       ',$lastUpdatedT'
       ')';
-
   static NutritionSetKey? fromJson(dynamic json) {
+    if (json is! Map<String, dynamic>) {
+      return null;
+    }
     final PerSize? perSize = PerSize.fromOffTag(json['per']);
     if (perSize == null) {
       return null;
     }
-    final String preparation = json['preparation'];
-    final String source = json['source'];
-    final num? perQuantity = json['per_quantity'];
+    final dynamic preparation = json['preparation'];
+    final dynamic source = json['source'];
+    if (preparation is! String || source is! String) {
+      return null;
+    }
+    final dynamic rawPerQuantity = json['per_quantity'];
+    final num? perQuantity = rawPerQuantity is num
+        ? rawPerQuantity
+        : rawPerQuantity is String
+        ? num.tryParse(rawPerQuantity)
+        : null;
     final Unit? perUnit = UnitHelper.stringToUnit(json['per_unit']);
-    final int? lastUpdatedT = json['last_updated_t'];
+    final dynamic rawLastUpdatedT = json['last_updated_t'];
+    final int? lastUpdatedT = rawLastUpdatedT is int
+        ? rawLastUpdatedT
+        : rawLastUpdatedT is String
+        ? int.tryParse(rawLastUpdatedT)
+        : null;
     return NutritionSetKey(
       perSize: perSize,
       perQuantity: perQuantity,
