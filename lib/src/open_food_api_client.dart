@@ -93,6 +93,9 @@ class OpenFoodAPIClient {
     OpenFoodFactsCountry? country,
     OpenFoodFactsLanguage? language,
   }) async {
+    if (product.barcode == null || product.barcode!.trim().isEmpty) {
+      return Status(status: 0, statusVerbose: Status.invalidCodeErrorMessage);
+    }
     final Map<String, String> parameterMap = <String, String>{};
     parameterMap.addAll(user.toData());
     parameterMap.addAll(product.toServerData());

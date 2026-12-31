@@ -1,3 +1,6 @@
+@Tags(['live', 'prices'])
+library;
+
 import 'package:openfoodfacts/openfoodfacts.dart';
 import 'package:test/test.dart';
 

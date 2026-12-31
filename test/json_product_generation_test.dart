@@ -1,3 +1,6 @@
+@Tags(['live', 'food'])
+library;
+
 import 'dart:convert';
 
 import 'package:openfoodfacts/openfoodfacts.dart';
