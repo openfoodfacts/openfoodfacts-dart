@@ -121,6 +121,7 @@ void main() {
       OpenFoodFactsLanguage language = OpenFoodFactsLanguage.FRENCH,
     }) async {
       if (serverDown) {
+        markTestSkipped('server returned 5xx earlier');
         return;
       }
       final AutocompleteSearchResult? result = await autocomplete(
