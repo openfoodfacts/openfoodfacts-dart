@@ -110,7 +110,9 @@ export 'src/prices/common_proof_parameters.dart';
 
 // export 'src/prices/get_parameters_helper.dart'; // uncomment if really needed
 export 'src/prices/contribution_kind.dart';
+export 'src/prices/create_price_tag_parameters.dart';
 export 'src/prices/create_proof_parameters.dart';
+export 'src/prices/create_receipt_item_parameters.dart';
 export 'src/prices/currency.dart';
 export 'src/prices/discount_type.dart';
 export 'src/prices/flavor.dart';
@@ -158,7 +160,9 @@ export 'src/prices/proof_type.dart';
 export 'src/prices/receipt_item.dart';
 export 'src/prices/session.dart';
 export 'src/prices/update_price_parameters.dart';
+export 'src/prices/update_price_tag_parameters.dart';
 export 'src/prices/update_proof_parameters.dart';
+export 'src/prices/update_receipt_item_parameters.dart';
 export 'src/robot_off_api_client.dart';
 export 'src/search/autocomplete_search_result.dart';
 export 'src/search/autocomplete_single_result.dart';

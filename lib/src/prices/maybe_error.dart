@@ -10,13 +10,13 @@ class MaybeError<T> {
 
   MaybeError.responseError(Response response)
     : _value = null,
-      error = utf8.decode(response.bodyBytes),
+      error = utf8.decode(response.bodyBytes, allowMalformed: true),
       statusCode = response.statusCode,
       isError = true;
 
   MaybeError.unreadableResponse(Response response)
     : _value = null,
-      error = utf8.decode(response.bodyBytes),
+      error = utf8.decode(response.bodyBytes, allowMalformed: true),
       statusCode = response.statusCode,
       isError = false;
 
@@ -29,7 +29,7 @@ class MaybeError<T> {
   final String? error;
   final int? statusCode;
 
-  T get value => _value!;
+  T get value => _value as T;
 
   bool get isValueNull => _value == null;
 
