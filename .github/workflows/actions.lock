@@ -16,6 +16,7 @@ workflows:
     '.github/workflows/merge-conflict-autolabel.yml':
         - 'mschilde/auto-label-merge-conflicts@master'
     '.github/workflows/pubdev-score.yml':
+        - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'dart-lang/setup-dart@v1.8.1'
     '.github/workflows/release-please.yml':

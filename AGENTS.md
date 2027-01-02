@@ -28,6 +28,15 @@ dart test --exclude-tags live test/ --coverage=./.cov
 dart pub run coverage:format_coverage --lcov --in ./.cov --out coverage.lcov
 ```
 
+## Pub.dev Package Score (`pana`)
+
+Activate the pinned `pana` version used in `.github/workflows/pubdev-score.yml` and verify a 160/160 score with zero tolerated point deductions:
+
+```bash
+dart pub global activate pana 0.23.20
+dart pub global run pana --exit-code-threshold 0 .
+```
+
 ## Live API Integration Tests
 
 Tests that make live network requests are tagged with `'live'` plus one of the 6 API-specific tags defined in `dart_test.yaml`:
@@ -58,3 +67,7 @@ dart test test/
 
 - Offline unit tests (no external network access) should remain untagged so they run in the fast `.github/workflows/test-sdk.yml` workflow.
 - Any new test file that makes live HTTP requests to external servers must include `@Tags(['live', '<api>'])` (where `<api>` is one of `events`, `folksonomy`, `food`, `prices`, `robotoff`, or `search`) at the top of the file so it runs in the matching `.github/workflows/test-live-api.yml` job. If a single file exercises multiple APIs, keep `@Tags(['live'])` at the file level and tag each individual `test(...)` or `group(...)` with its API tag.
+
+## GitHub Actions Lockfile
+
+When adding, removing, or updating GitHub Actions in `.github/workflows/*.yml`, keep `.github/workflows/actions.lock` in sync (using `gh actions-lock`).

@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  DART_SDK: '3.13.7'
+  PANA_VERSION: '0.23.20'
+
 concurrency:
   group: pubdev-score-${{ github.ref }}
   cancel-in-progress: true
@@ -26,13 +30,22 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1.8.1
         with:
-          sdk: 3.13.7
+          sdk: ${{ env.DART_SDK }}
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-dart-${{ env.DART_SDK }}-pana-${{ env.PANA_VERSION }}-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: |
+            pub-${{ runner.os }}-dart-${{ env.DART_SDK }}-pana-${{ env.PANA_VERSION }}-
+            pub-${{ runner.os }}-dart-${{ env.DART_SDK }}-
 
       - name: Install dependencies
         run: dart pub get
 
       - name: Install pana
-        run: dart pub global activate pana
+        run: dart pub global activate pana "${PANA_VERSION}"
 
       - name: Check package score
         run: dart pub global run pana --exit-code-threshold 0 .
