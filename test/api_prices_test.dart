@@ -1036,7 +1036,8 @@ void main() {
       expect(proof.owner, user.userId);
       expect(proof.id, isNotNull);
       expect(proof.priceCount, 0);
-      expect(proof.mimetype, initialMediaType.toString());
+      // the server converts every uploaded image to WebP
+      expect(proof.mimetype, 'image/webp');
       expect(proof.currency, parameters.currency);
       expect(proof.date, parameters.date);
       expect(proof.locationOSMId, parameters.locationOSMId);
