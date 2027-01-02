@@ -189,6 +189,7 @@ export 'src/utils/product_search_query_configuration.dart';
 export 'src/utils/server_type.dart';
 export 'src/utils/tag_type.dart';
 export 'src/utils/tag_type_autocompleter.dart';
+export 'src/utils/taxonomy_logo_helper.dart';
 export 'src/utils/too_many_requests_exception.dart';
 export 'src/utils/too_many_requests_manager.dart';
 export 'src/utils/tsv_helper.dart';
