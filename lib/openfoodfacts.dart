@@ -163,6 +163,8 @@ export 'src/robot_off_api_client.dart';
 export 'src/search/autocomplete_search_result.dart';
 export 'src/search/autocomplete_single_result.dart';
 export 'src/search/fuzziness.dart';
+export 'src/search/searchalicious_facet.dart';
+export 'src/search/searchalicious_result.dart';
 export 'src/search/taxonomy_name.dart';
 export 'src/search/taxonomy_name_autocompleter.dart';
 export 'src/utils/abstract_query_configuration.dart';
