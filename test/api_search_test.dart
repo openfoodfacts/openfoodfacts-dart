@@ -124,6 +124,7 @@ void main() {
       OpenFoodFactsLanguage language = OpenFoodFactsLanguage.FRENCH,
     }) async {
       if (serverDown) {
+        markTestSkipped('server returned 5xx earlier');
         return;
       }
       final AutocompleteSearchResult? result = await autocomplete(
@@ -211,5 +212,16 @@ void main() {
         language: OpenFoodFactsLanguage.ENGLISH,
       );
     }, timeout: Timeout(Duration(seconds: 90)));
+
+    test('language', () async {
+      // same query, different language: different suggestions
+      await simpleTest(TaxonomyName.ingredientProcessing, 'enri', 'enrichi');
+      await simpleTest(
+        TaxonomyName.ingredientProcessing,
+        'enri',
+        'Enriched',
+        language: OpenFoodFactsLanguage.ENGLISH,
+      );
+    });
   });
 }
