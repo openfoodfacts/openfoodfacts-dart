@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
@@ -24,7 +25,14 @@ class HttpHelper {
 
   @protected
   /// A protected constructor to allow subclasses to create themselves.
-  HttpHelper.internal();
+  HttpHelper.internal({this._httpClient, this._retryDelay, Random? random})
+    : _random = random ?? Random();
+
+  final http.Client? _httpClient;
+  final Future<void> Function(Duration)? _retryDelay;
+  final Random _random;
+
+  static const Set<int> _retryableGetStatusCodes = <int>{429, 502, 503, 504};
 
   static const String FROM = 'anonymous';
 
@@ -58,6 +66,10 @@ class HttpHelper {
   ///
   /// The data of the request (if any) has to be provided as parameter within
   /// the uri.
+  ///
+  /// Automatically retries transient [TimeoutException], HTTP 429 (honoring
+  /// `Retry-After` when present), and HTTP 502/503/504 responses up to
+  /// [maxRetries] times with bounded exponential backoff.
   Future<http.Response> doGetRequest(
     Uri uri, {
     User? user,
@@ -65,19 +77,177 @@ class HttpHelper {
     String? bearerToken,
     bool addCookiesToHeader = false,
     bool addCredentialsToHeader = false,
+    Duration? timeout,
+    int? maxRetries,
   }) async {
-    http.Response response = await http.get(
-      uri,
-      headers: _buildHeaders(
-        user: user,
-        uriHelper: uriHelper,
-        addCredentialsToHeader: addCredentialsToHeader,
-        bearerToken: bearerToken,
-        addCookieToHeader: addCookiesToHeader,
-      ),
+    final Duration effectiveTimeout =
+        timeout ?? OpenFoodAPIConfiguration.defaultRequestTimeout;
+    final int effectiveMaxRetries = max(
+      0,
+      maxRetries ?? OpenFoodAPIConfiguration.defaultGetMaxRetries,
+    );
+    final Map<String, String>? headers = _buildHeaders(
+      user: user,
+      uriHelper: uriHelper,
+      addCredentialsToHeader: addCredentialsToHeader,
+      bearerToken: bearerToken,
+      addCookieToHeader: addCookiesToHeader,
     );
 
-    return response;
+    for (int attempt = 0; ; attempt++) {
+      try {
+        final http.Response response = await _executeGet(
+          uri,
+          headers: headers,
+        ).timeout(effectiveTimeout);
+        if (attempt < effectiveMaxRetries &&
+            _retryableGetStatusCodes.contains(response.statusCode)) {
+          final Duration delay = _computeRetryDelay(
+            attempt,
+            response: response,
+          );
+          await _sleep(delay);
+          continue;
+        }
+        return response;
+      } on TimeoutException {
+        if (attempt >= effectiveMaxRetries) {
+          rethrow;
+        }
+        final Duration delay = _computeRetryDelay(attempt);
+        await _sleep(delay);
+      }
+    }
+  }
+
+  Future<http.Response> _executeGet(Uri uri, {Map<String, String>? headers}) =>
+      _httpClient != null
+      ? _httpClient.get(uri, headers: headers)
+      : http.get(uri, headers: headers);
+
+  Future<http.Response> _executePost(
+    Uri uri, {
+    Map<String, String>? headers,
+    Object? body,
+  }) => _httpClient != null
+      ? _httpClient.post(uri, headers: headers, body: body)
+      : http.post(uri, headers: headers, body: body);
+
+  Future<http.Response> _executeDelete(
+    Uri uri, {
+    Map<String, String>? headers,
+  }) => _httpClient != null
+      ? _httpClient.delete(uri, headers: headers)
+      : http.delete(uri, headers: headers);
+
+  Future<http.Response> _executePut(
+    Uri uri, {
+    Map<String, String>? headers,
+    Object? body,
+  }) => _httpClient != null
+      ? _httpClient.put(uri, headers: headers, body: body)
+      : http.put(uri, headers: headers, body: body);
+
+  Future<http.Response> _executePatch(
+    Uri uri, {
+    Map<String, String>? headers,
+    Object? body,
+  }) => _httpClient != null
+      ? _httpClient.patch(uri, headers: headers, body: body)
+      : http.patch(uri, headers: headers, body: body);
+
+  Future<http.StreamedResponse> _executeSend(http.BaseRequest request) =>
+      _httpClient != null ? _httpClient.send(request) : request.send();
+
+  Future<void> _sleep(Duration delay) {
+    if (_retryDelay != null) {
+      return _retryDelay(delay);
+    }
+    return Future<void>.delayed(delay);
+  }
+
+  Duration _computeRetryDelay(int attempt, {http.Response? response}) {
+    final Duration maxDelay = OpenFoodAPIConfiguration.defaultRetryMaxDelay;
+    if (response != null && response.statusCode == 429) {
+      final Duration? retryAfter = _parseRetryAfter(
+        response.headers['retry-after'],
+      );
+      if (retryAfter != null) {
+        if (retryAfter <= Duration.zero) {
+          return Duration.zero;
+        }
+        return retryAfter > maxDelay ? maxDelay : retryAfter;
+      }
+    }
+    final int baseMs =
+        OpenFoodAPIConfiguration.defaultRetryBaseDelay.inMilliseconds;
+    final int maxMs = maxDelay.inMilliseconds;
+    if (baseMs <= 0 || maxMs <= 0) {
+      return Duration.zero;
+    }
+    final int expMs = min(maxMs, baseMs * (1 << attempt));
+    final int jitterMs = expMs > 0 ? _random.nextInt(max(1, expMs ~/ 4)) : 0;
+    return Duration(milliseconds: min(maxMs, expMs + jitterMs));
+  }
+
+  static Duration? _parseRetryAfter(String? headerValue) {
+    if (headerValue == null) {
+      return null;
+    }
+    final String trimmed = headerValue.trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    final int? seconds = int.tryParse(trimmed);
+    if (seconds != null) {
+      return Duration(seconds: seconds);
+    }
+    final DateTime? date = _parseHttpDate(trimmed);
+    if (date != null) {
+      return date.difference(DateTime.now().toUtc());
+    }
+    return null;
+  }
+
+  /// Parses an RFC 1123 HTTP date string (e.g. `Wed, 21 Oct 2015 07:28:00 GMT`)
+  /// without depending on `dart:io` so web targets remain supported.
+  static DateTime? _parseHttpDate(String input) {
+    const Map<String, int> months = <String, int>{
+      'jan': 1,
+      'feb': 2,
+      'mar': 3,
+      'apr': 4,
+      'may': 5,
+      'jun': 6,
+      'jul': 7,
+      'aug': 8,
+      'sep': 9,
+      'oct': 10,
+      'nov': 11,
+      'dec': 12,
+    };
+    final RegExp rfc1123 = RegExp(
+      r'^[A-Za-z]{3},\s+(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s+GMT$',
+    );
+    final RegExpMatch? match = rfc1123.firstMatch(input);
+    if (match == null) {
+      return null;
+    }
+    final int? day = int.tryParse(match.group(1)!);
+    final int? month = months[match.group(2)!.toLowerCase()];
+    final int? year = int.tryParse(match.group(3)!);
+    final int? hour = int.tryParse(match.group(4)!);
+    final int? minute = int.tryParse(match.group(5)!);
+    final int? second = int.tryParse(match.group(6)!);
+    if (day == null ||
+        month == null ||
+        year == null ||
+        hour == null ||
+        minute == null ||
+        second == null) {
+      return null;
+    }
+    return DateTime.utc(year, month, day, hour, minute, second);
   }
 
   /// Send a http post request to the specified uri.
@@ -96,6 +266,7 @@ class HttpHelper {
     required UriHelper uriHelper,
     required bool addCredentialsToBody,
     bool addCredentialsToHeader = false,
+    Duration? timeout,
   }) async {
     if (addCredentialsToBody) {
       if (user != null) {
@@ -103,7 +274,7 @@ class HttpHelper {
       }
     }
 
-    return http.post(
+    return _executePost(
       uri,
       headers: _buildHeaders(
         user: user,
@@ -111,7 +282,7 @@ class HttpHelper {
         addCredentialsToHeader: addCredentialsToHeader,
       ),
       body: addUserAgentParameters(body),
-    );
+    ).timeout(timeout ?? OpenFoodAPIConfiguration.defaultRequestTimeout);
   }
 
   /// Sends an http DELETE request to the specified uri.
@@ -120,7 +291,8 @@ class HttpHelper {
     User? user,
     required UriHelper uriHelper,
     String? bearerToken,
-  }) async => http.delete(
+    Duration? timeout,
+  }) async => _executeDelete(
     uri,
     headers: _buildHeaders(
       user: user,
@@ -128,7 +300,7 @@ class HttpHelper {
       addCredentialsToHeader: false,
       bearerToken: bearerToken,
     ),
-  );
+  ).timeout(timeout ?? OpenFoodAPIConfiguration.defaultRequestTimeout);
 
   /// Sends an http PUT request to the specified uri.
   Future<http.Response> doPutRequest(
@@ -137,7 +309,8 @@ class HttpHelper {
     User? user,
     required UriHelper uriHelper,
     String? bearerToken,
-  }) async => http.put(
+    Duration? timeout,
+  }) async => _executePut(
     uri,
     headers: _buildHeaders(
       user: user,
@@ -146,7 +319,7 @@ class HttpHelper {
       bearerToken: bearerToken,
     ),
     body: jsonBody,
-  );
+  ).timeout(timeout ?? OpenFoodAPIConfiguration.defaultRequestTimeout);
 
   /// Sends an http POST request to the specified uri with a JSON body.
   Future<http.Response> doPostJsonRequest(
@@ -154,8 +327,12 @@ class HttpHelper {
     String jsonBody, {
     required UriHelper uriHelper,
     required String bearerToken,
-  }) async =>
-      http.post(uri, headers: _getBearerHeader(bearerToken), body: jsonBody);
+    Duration? timeout,
+  }) async => _executePost(
+    uri,
+    headers: _getBearerHeader(bearerToken),
+    body: jsonBody,
+  ).timeout(timeout ?? OpenFoodAPIConfiguration.defaultRequestTimeout);
 
   static const String userInfoForTest = 'off:off';
 
@@ -170,7 +347,8 @@ class HttpHelper {
     required UriHelper uriHelper,
     String? bearerToken,
     bool addUserAgentParameters = true,
-  }) async => http.patch(
+    Duration? timeout,
+  }) async => _executePatch(
     uri,
     headers: _buildHeaders(
       user: user,
@@ -181,7 +359,7 @@ class HttpHelper {
     body: jsonEncode(
       addUserAgentParameters ? HttpHelper.addUserAgentParameters(body) : body,
     ),
-  );
+  ).timeout(timeout ?? OpenFoodAPIConfiguration.defaultRequestTimeout);
 
   /// Send a multipart post request to the specified uri.
   /// The data / body of the request has to be provided as map. (key, value)
@@ -193,7 +371,10 @@ class HttpHelper {
     Map<String, Uri>? files,
     User? user,
     required UriHelper uriHelper,
+    Duration? timeout,
   }) async {
+    final Duration effectiveTimeout =
+        timeout ?? OpenFoodAPIConfiguration.defaultMultipartRequestTimeout;
     var request = http.MultipartRequest('POST', uri);
 
     request.headers.addAll(
@@ -225,10 +406,12 @@ class HttpHelper {
     }
 
     // get the response status
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await _executeSend(request)
+        .timeout(effectiveTimeout);
 
     if (response.statusCode == 200) {
-      String responseBody = await extractResponseAsString(response);
+      String responseBody = await extractResponseAsString(response)
+          .timeout(effectiveTimeout);
       try {
         return Status.fromJson(jsonDecode(responseBody));
       } catch (e) {

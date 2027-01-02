@@ -58,6 +58,22 @@ class OpenFoodAPIConfiguration {
   /// individual request configurations
   static OpenFoodFactsCountry? globalCountry;
 
+  /// Default timeout for standard HTTP requests (GET, POST, PUT, PATCH, DELETE).
+  static Duration defaultRequestTimeout = const Duration(seconds: 60);
+
+  /// Default timeout for multipart HTTP requests (e.g. image uploads).
+  static Duration defaultMultipartRequestTimeout = const Duration(seconds: 120);
+
+  /// Default maximum number of automatic retries for idempotent GET requests
+  /// on transient timeouts, HTTP 429, or HTTP 502/503/504 responses.
+  static int defaultGetMaxRetries = 2;
+
+  /// Base delay used for exponential backoff between GET retries.
+  static Duration defaultRetryBaseDelay = const Duration(milliseconds: 500);
+
+  /// Maximum delay cap for exponential backoff and `Retry-After` headers.
+  static Duration defaultRetryMaxDelay = const Duration(seconds: 5);
+
   ///Returns the [User] to use, using a default value
   static User? getUser(User? user) => user ?? globalUser;
 
