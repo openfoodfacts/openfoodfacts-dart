@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:openfoodfacts/openfoodfacts.dart';
 import 'package:test/test.dart';
 
@@ -35,5 +37,70 @@ void main() {
     final productRestored = Product.fromJson(productJson);
     final packagings = productRestored.packagings;
     expect(packagings, isNull);
+  });
+
+  group('NutritionSet unspecified_nutrients JSON conversion', () {
+    Map<String, dynamic> decodeSet(String extraJson) => jsonDecode(
+      '{"per":"100g","preparation":"as_sold","source":"packaging"$extraJson}',
+    ) as Map<String, dynamic>;
+
+    test(
+      'preserves empty unspecified_nutrients list across fromJson and toJson',
+      () {
+        final NutritionSet? nutritionSet = NutritionSet.fromJson(
+          decodeSet(',"unspecified_nutrients":[]'),
+        );
+        expect(nutritionSet, isNotNull);
+        expect(nutritionSet!.unspecifiedNutrients, isNotNull);
+        expect(nutritionSet.unspecifiedNutrients, isEmpty);
+
+        final Map<String, dynamic> json = nutritionSet.toJson();
+        expect(json['unspecified_nutrients'], <String>[]);
+
+        final NutritionSet? roundTripped = NutritionSet.fromJson(
+          jsonDecode(jsonEncode(json)) as Map<String, dynamic>,
+        );
+        expect(roundTripped, isNotNull);
+        expect(roundTripped!.unspecifiedNutrients, isNotNull);
+        expect(roundTripped.unspecifiedNutrients, isEmpty);
+      },
+    );
+
+    test('keeps unspecifiedNutrients null when key is missing', () {
+      final NutritionSet? nutritionSet = NutritionSet.fromJson(decodeSet(''));
+      expect(nutritionSet, isNotNull);
+      expect(nutritionSet!.unspecifiedNutrients, isNull);
+      expect(
+        nutritionSet.toJson().containsKey('unspecified_nutrients'),
+        isFalse,
+      );
+    });
+
+    test('keeps unspecifiedNutrients null when key is explicitly null', () {
+      final NutritionSet? nutritionSet = NutritionSet.fromJson(
+        decodeSet(',"unspecified_nutrients":null'),
+      );
+      expect(nutritionSet, isNotNull);
+      expect(nutritionSet!.unspecifiedNutrients, isNull);
+      expect(
+        nutritionSet.toJson().containsKey('unspecified_nutrients'),
+        isFalse,
+      );
+    });
+
+    test('preserves non-empty unspecified_nutrients list', () {
+      final NutritionSet? nutritionSet = NutritionSet.fromJson(
+        decodeSet(',"unspecified_nutrients":["fiber","sugars"]'),
+      );
+      expect(nutritionSet, isNotNull);
+      expect(nutritionSet!.unspecifiedNutrients, <Nutrient>[
+        Nutrient.fiber,
+        Nutrient.sugars,
+      ]);
+      expect(nutritionSet.toJson()['unspecified_nutrients'], <String>[
+        'fiber',
+        'sugars',
+      ]);
+    });
   });
 }

@@ -28,12 +28,12 @@ class NutritionSet {
     List<Nutrient>? unspecifiedNutrients;
     var values = json['unspecified_nutrients'];
     if (values != null) {
+      unspecifiedNutrients = <Nutrient>[];
       for (final String nutrientString in values) {
         final Nutrient? nutrient = Nutrient.fromOffTag(nutrientString);
         if (nutrient == null) {
           continue;
         }
-        unspecifiedNutrients ??= [];
         unspecifiedNutrients.add(nutrient);
       }
     }
