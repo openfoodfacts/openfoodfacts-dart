@@ -47,7 +47,7 @@ class PriceProduct extends JsonObject {
   @JsonKey(name: 'product_quantity')
   num? productQuantity;
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   // TODO: deprecated from 2026-03-20; remove when old enough
   @Deprecated('Use productQuantity instead')
   int? get quantity => productQuantity?.toInt();
