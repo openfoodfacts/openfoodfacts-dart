@@ -44,11 +44,6 @@ class ProductQueryConfiguration extends AbstractQueryConfiguration {
     return result;
   }
 
-  /// If the provided [ProductQueryVersion] matches the API V3 requirements
-  // TODO: deprecated from 2026-07-09; remove when old enough
-  @Deprecated('Minimum version is now 3')
-  bool matchesV3() => true;
-
   @override
   String getUriPath() =>
       version.getApiPath('product/${Uri.encodeComponent(barcode)}');

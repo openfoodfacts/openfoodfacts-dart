@@ -1,7 +1,5 @@
 import 'user_details.dart';
 import '../interface/json_object.dart';
-import '../utils/country_helper.dart';
-import '../utils/language_helper.dart';
 
 /// Status after an attempt to log in.
 ///
@@ -37,27 +35,6 @@ class LoginStatus {
   final int status;
   final String statusVerbose;
   final String? userId;
-
-  // TODO: deprecated from 2026-01-20; remove when old enough
-  @Deprecated('Use userDetails.name instead')
-  String? get userName => userDetails.name;
-
-  // TODO: deprecated from 2026-01-20; remove when old enough
-  @Deprecated('Use userDetails.preferredLanguage instead')
-  OpenFoodFactsLanguage? get preferredLanguage => userDetails.preferredLanguage;
-
-  // TODO: deprecated from 2026-01-20; remove when old enough
-  @Deprecated('Use userDetails.country instead')
-  OpenFoodFactsCountry? get country => userDetails.country;
-
-  // TODO: deprecated from 2026-01-20; remove when old enough
-  @Deprecated('Use userDetails.isModerator instead')
-  bool? get isModerator => userDetails.isModerator;
-
-  // TODO: deprecated from 2026-01-20; remove when old enough
-  @Deprecated('Use userDetails.isAdmin instead')
-  bool? get isAdmin => userDetails.isAdmin;
-
   final UserDetails userDetails;
 
   /// The cookie is necessary for some GET requests that require an
