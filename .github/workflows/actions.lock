@@ -7,7 +7,7 @@ workflows:
         - 'toshimaru/auto-author-assign@v3.1.1'
     '.github/workflows/dartdoc.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'jamesives/github-pages-deploy-action@v4.9.0'
     '.github/workflows/github-projects.yml':
         - 'actions/add-to-project@v2.0.1'
@@ -17,7 +17,7 @@ workflows:
         - 'mschilde/auto-label-merge-conflicts@master'
     '.github/workflows/pubdev-score.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
     '.github/workflows/release-please.yml':
         - 'googleapis/release-please-action@v5.0.4'
     '.github/workflows/release_to_pub.dev.yml': []
@@ -26,12 +26,12 @@ workflows:
     '.github/workflows/test-live-api.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
     '.github/workflows/test-sdk.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.2.0'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
     '.github/workflows/top-issues.yml':
         - 'rickstaa/top-issues-action@v1.3.101'
 dependencies:
@@ -72,9 +72,9 @@ dependencies:
         repo_id: 200299178
         uses:
             - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
-    'dart-lang/setup-dart@v1.8.1':
-        ref: 'v1.8.1'
-        commit: 'sha1-6afc89df92d6eb3834022f73cd65adc8cdfcb92d'
+    'dart-lang/setup-dart@v1.9.0':
+        ref: 'v1.9.0'
+        commit: 'sha1-cee4e449d4fea02e63936d7de06aebedcd436e91'
         owner_id: 1609975
         repo_id: 320563763
     'googleapis/release-please-action@v5.0.4':
