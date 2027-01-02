@@ -102,5 +102,29 @@ void main() {
         'sugars',
       ]);
     });
+
+    test(
+      'keeps unspecifiedNutrients null when list contains only unknown tags',
+      () {
+        final NutritionSet? nutritionSet = NutritionSet.fromJson(
+          decodeSet(',"unspecified_nutrients":["unknown_tag"]'),
+        );
+        expect(nutritionSet, isNotNull);
+        expect(nutritionSet!.unspecifiedNutrients, isNull);
+        expect(
+          nutritionSet.toJson().containsKey('unspecified_nutrients'),
+          isFalse,
+        );
+      },
+    );
+
+    test('preserves recognized nutrients when mixed with unknown tags', () {
+      final NutritionSet? nutritionSet = NutritionSet.fromJson(
+        decodeSet(',"unspecified_nutrients":["fiber","unknown_tag"]'),
+      );
+      expect(nutritionSet, isNotNull);
+      expect(nutritionSet!.unspecifiedNutrients, <Nutrient>[Nutrient.fiber]);
+      expect(nutritionSet.toJson()['unspecified_nutrients'], <String>['fiber']);
+    });
   });
 }
